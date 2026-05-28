@@ -1,0 +1,2102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIT9137 — Computer Networks [v2.0 // CLASSIFIED]</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#050808;--surface:#0d1117;--surface2:#161b22;--surface3:#1c2333;
+  --border:#21262d;--border2:#30363d;
+  --text:#e6edf3;--muted:#8b949e;--muted2:#6e7681;
+  --green:#00ff41;--green2:#00cc33;--green-dim:#003d10;
+  --blue:#00d4ff;--blue2:#0099bb;--blue-dim:#003344;
+  --red:#ff2d55;--red-dim:#3d0011;
+  --yellow:#ffd60a;--purple:#bf5af2;--orange:#ff9f0a;
+  --font-mono:'JetBrains Mono',monospace;
+  --font-body:'Inter',system-ui,sans-serif;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);line-height:1.65;min-height:100vh}
+body.light-mode{
+  --bg:#f0f4f8;--surface:#ffffff;--surface2:#e8ecf0;--surface3:#dde3ea;
+  --border:#c8d0da;--border2:#b0bbc8;
+  --text:#1a2332;--muted:#4a5568;--muted2:#718096;
+  --green:#006b1a;--green2:#008822;--green-dim:#d0ffe0;
+  --blue:#005f99;--blue2:#007acc;--blue-dim:#cceeff;
+  --red:#cc0033;--red-dim:#ffe0e8;
+}
+a{color:var(--blue);text-decoration:none}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--surface)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--green);box-shadow:0 0 8px var(--green)}
+
+/* ── HERO ── */
+.hero{position:relative;padding:72px 24px 52px;text-align:center;border-bottom:1px solid var(--border);overflow:hidden;background:var(--bg)}
+#matrix-canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0.18;pointer-events:none}
+.hero-content{position:relative;z-index:2}
+.hero-tag{display:inline-block;background:rgba(0,255,65,.08);border:1px solid rgba(0,255,65,.35);color:var(--green);padding:5px 16px;border-radius:3px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;margin-bottom:18px;font-family:var(--font-mono);animation:blink-border 2s infinite}
+@keyframes blink-border{0%,100%{border-color:rgba(0,255,65,.35)}50%{border-color:rgba(0,255,65,.8);box-shadow:0 0 12px rgba(0,255,65,.3)}}
+.hero h1{font-size:clamp(2rem,5vw,3.4rem);font-weight:800;margin-bottom:14px;line-height:1.15;letter-spacing:-.02em}
+.hero h1 .h1-green{color:var(--green);text-shadow:0 0 30px rgba(0,255,65,.5),0 0 60px rgba(0,255,65,.2)}
+.hero h1 .h1-blue{color:var(--blue);text-shadow:0 0 30px rgba(0,212,255,.5)}
+.hero p{color:var(--muted);font-size:1.0rem;max-width:600px;margin:0 auto 22px;font-family:var(--font-mono);font-size:.85rem}
+.hero p .cursor{display:inline-block;animation:blink-cur .8s step-end infinite;color:var(--green)}
+@keyframes blink-cur{0%,100%{opacity:1}50%{opacity:0}}
+.badge-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.badge{background:var(--surface2);border:1px solid var(--border2);padding:4px 12px;border-radius:3px;font-size:.72rem;color:var(--muted);font-family:var(--font-mono);letter-spacing:.03em}
+.badge:hover{border-color:var(--green);color:var(--green);box-shadow:0 0 8px rgba(0,255,65,.2)}
+
+/* ── NAV ── */
+.nav-wrap{position:sticky;top:0;z-index:200;background:rgba(5,8,8,.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.nav-inner{display:flex;align-items:center;padding:0 12px;gap:4px}
+.nav{display:flex;overflow-x:auto;flex:1;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-btn{padding:13px 14px;cursor:pointer;border:none;background:none;color:var(--muted);font-size:.78rem;font-weight:600;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;font-family:var(--font-mono);letter-spacing:.02em;position:relative}
+.nav-btn:hover{color:var(--text)}
+.nav-btn.active{color:var(--green);border-bottom-color:var(--green);text-shadow:0 0 12px rgba(0,255,65,.4)}
+.nav-btn .prog-badge{position:absolute;top:6px;right:4px;background:var(--green-dim);color:var(--green);font-size:.55rem;padding:1px 4px;border-radius:2px;font-family:var(--font-mono);border:1px solid rgba(0,255,65,.3)}
+.nav-search{background:var(--surface2);border:1px solid var(--border2);color:var(--text);padding:5px 10px;border-radius:3px;font-size:.78rem;font-family:var(--font-mono);width:160px;outline:none;transition:border-color .2s}
+.nav-search:focus{border-color:var(--green);box-shadow:0 0 8px rgba(0,255,65,.2)}
+.nav-search::placeholder{color:var(--muted2)}
+.theme-toggle{background:var(--surface2);border:1px solid var(--border2);color:var(--muted);padding:5px 10px;border-radius:3px;cursor:pointer;font-size:.72rem;font-family:var(--font-mono);white-space:nowrap;transition:all .2s;margin-left:6px}
+.theme-toggle:hover{border-color:var(--blue);color:var(--blue)}
+
+/* ── SEARCH HIGHLIGHT ── */
+.search-highlight{background:rgba(0,212,255,.25);border-radius:2px;color:var(--blue)}
+
+/* ── CONTENT ── */
+.content{max-width:1120px;margin:0 auto;padding:32px 20px 80px}
+.week-section{display:none;animation:fadeIn .3s ease}
+.week-section.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.sec-head{margin-bottom:30px}
+.sec-tag{display:inline-block;padding:3px 10px;border-radius:3px;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px;font-family:var(--font-mono)}
+.sec-head h1{font-size:1.9rem;font-weight:800;margin-bottom:6px;letter-spacing:-.02em}
+.sec-head p{color:var(--muted);font-family:var(--font-mono);font-size:.82rem}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:22px;margin-bottom:18px;transition:border-color .2s}
+.card:hover{border-color:var(--border2)}
+.card-head{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.ci{width:36px;height:36px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.card h2{font-size:1.1rem;font-weight:700;letter-spacing:-.01em}
+.card h3{font-size:.92rem;font-weight:700;margin:16px 0 7px;color:var(--blue);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.06em}
+.card p{color:var(--muted);margin-bottom:8px;font-size:.9rem}
+.card ul,.card ol{color:var(--muted);padding-left:20px;margin-bottom:8px}
+.card li{margin-bottom:5px;font-size:.9rem}
+.card li strong{color:var(--text)}
+.classified-label{display:inline-block;background:rgba(255,45,85,.1);border:1px solid rgba(255,45,85,.4);color:var(--red);font-size:.6rem;font-family:var(--font-mono);padding:2px 6px;border-radius:2px;letter-spacing:.15em;text-transform:uppercase;margin-bottom:8px}
+.encrypted-label{display:inline-block;background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.3);color:var(--blue);font-size:.6rem;font-family:var(--font-mono);padding:2px 6px;border-radius:2px;letter-spacing:.15em;text-transform:uppercase;margin-bottom:8px}
+.decrypted-label{display:inline-block;background:rgba(0,255,65,.08);border:1px solid rgba(0,255,65,.3);color:var(--green);font-size:.6rem;font-family:var(--font-mono);padding:2px 6px;border-radius:2px;letter-spacing:.15em;text-transform:uppercase;margin-bottom:8px}
+
+/* ── INFO BOXES ── */
+.info{background:rgba(0,212,255,.06);border-left:3px solid var(--blue);padding:12px 14px;border-radius:0 6px 6px 0;margin:10px 0;color:var(--muted);font-size:.88rem}
+.warn{background:rgba(255,214,10,.06);border-left:3px solid var(--yellow);padding:12px 14px;border-radius:0 6px 6px 0;margin:10px 0;color:var(--muted);font-size:.88rem}
+.success{background:rgba(0,255,65,.05);border-left:3px solid var(--green);padding:12px 14px;border-radius:0 6px 6px 0;margin:10px 0;color:var(--muted);font-size:.88rem}
+.danger{background:rgba(255,45,85,.06);border-left:3px solid var(--red);padding:12px 14px;border-radius:0 6px 6px 0;margin:10px 0;color:var(--muted);font-size:.88rem}
+
+/* ── ANSWER BOXES ── */
+.ans{background:rgba(0,255,65,.04);border:1px solid rgba(0,255,65,.2);border-left:4px solid var(--green);border-radius:6px;padding:14px;margin:10px 0}
+.ans-label{color:var(--green);font-weight:700;font-size:.65rem;text-transform:uppercase;letter-spacing:.12em;margin-bottom:6px;font-family:var(--font-mono)}
+.ans p{color:var(--text);margin-bottom:0;font-size:.88rem}
+.ans-src{color:var(--muted2);font-size:.74rem;margin-top:6px;font-style:italic;font-family:var(--font-mono)}
+
+/* ── Q&A ── */
+.qa-item{border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:8px;transition:border-color .2s}
+.qa-item:hover{border-color:var(--border2)}
+.qa-q{padding:12px 14px;background:var(--surface2);cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-weight:600;user-select:none;font-size:.88rem;transition:background .15s}
+.qa-q:hover{background:var(--surface3)}
+.qa-q.open{background:var(--surface3);color:var(--green)}
+.qa-arrow{transition:transform .2s;color:var(--muted);font-size:.75rem;font-family:var(--font-mono)}
+.qa-q.open .qa-arrow{transform:rotate(90deg);color:var(--green)}
+.qa-a{display:none;padding:14px;border-top:1px solid var(--border)}
+.qa-a.show{display:block}
+
+/* ── TABLE ── */
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.84rem}
+th{background:var(--surface2);padding:9px 12px;text-align:left;font-weight:700;border:1px solid var(--border);color:var(--text);font-family:var(--font-mono);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
+td{padding:8px 12px;border:1px solid var(--border);color:var(--muted);font-size:.84rem}
+tr:hover td{background:rgba(0,255,65,.02)}
+
+/* ── CODE / TERMINAL BLOCKS ── */
+.code-wrap{position:relative;margin:10px 0}
+.code-wrap pre,.term-block{background:#020505;border:1px solid rgba(0,255,65,.2);border-radius:6px;padding:14px 14px 14px 14px;overflow-x:auto;font-family:var(--font-mono);font-size:.79rem;line-height:1.8;color:#00ff41;position:relative}
+.code-wrap pre::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 28px,rgba(0,255,65,.015) 28px,rgba(0,255,65,.015) 29px);pointer-events:none;border-radius:6px}
+.code-wrap pre code{color:#00ff41;font-family:var(--font-mono);font-size:.79rem;background:none;padding:0}
+.copy-btn{position:absolute;top:8px;right:8px;background:var(--surface2);border:1px solid var(--border2);color:var(--muted);padding:3px 8px;border-radius:3px;cursor:pointer;font-size:.68rem;font-family:var(--font-mono);transition:all .2s;z-index:2}
+.copy-btn:hover{border-color:var(--green);color:var(--green)}
+.copy-btn.copied{color:var(--green);border-color:var(--green);background:var(--green-dim)}
+pre code{font-family:var(--font-mono);font-size:.79rem;color:#00ff41}
+code{font-family:var(--font-mono);font-size:.82em;color:var(--blue)}
+.ic{background:var(--surface2);border:1px solid var(--border2);border-radius:2px;padding:1px 5px;font-family:var(--font-mono);font-size:.8em;color:var(--green)}
+.terminal-cursor{display:inline-block;animation:blink-cur .8s step-end infinite;color:var(--green)}
+
+/* ── PROTOCOL STACK ── */
+.stack{display:flex;flex-direction:column;gap:3px;max-width:440px;margin:14px auto}
+.sl{padding:13px 18px;border-radius:6px;text-align:center;font-weight:700;cursor:pointer;transition:all .2s;position:relative;font-family:var(--font-mono);font-size:.85rem;letter-spacing:.03em}
+.sl:hover{transform:translateX(8px);box-shadow:0 0 20px rgba(0,255,65,.2)}
+.sl-info{font-size:.75rem;font-weight:400;color:rgba(255,255,255,.7);margin-top:5px;display:none}
+.sl:hover .sl-info{display:block}
+.sl-a{background:rgba(191,90,242,.12);border:1px solid #bf5af2;color:#d18bf6}
+.sl-a:hover{border-color:#bf5af2;box-shadow:0 0 16px rgba(191,90,242,.3)}
+.sl-t{background:rgba(0,212,255,.1);border:1px solid #00d4ff;color:#00d4ff}
+.sl-t:hover{box-shadow:0 0 16px rgba(0,212,255,.3)}
+.sl-n{background:rgba(0,255,65,.08);border:1px solid #00ff41;color:#00ff41}
+.sl-n:hover{box-shadow:0 0 16px rgba(0,255,65,.3)}
+.sl-d{background:rgba(255,214,10,.08);border:1px solid #ffd60a;color:#ffd60a}
+.sl-d:hover{box-shadow:0 0 16px rgba(255,214,10,.3)}
+.sl-p{background:rgba(255,45,85,.1);border:1px solid #ff2d55;color:#ff2d55}
+.sl-p:hover{box-shadow:0 0 16px rgba(255,45,85,.3)}
+
+/* ── ETHERNET FRAME ── */
+.eth-frame{display:flex;gap:2px;overflow-x:auto;margin:14px 0;padding-bottom:6px}
+.ef{display:flex;flex-direction:column;align-items:center;padding:10px 6px;border-radius:5px;text-align:center;min-width:62px}
+.ef .el{font-size:.6rem;font-weight:700;text-transform:uppercase;margin-bottom:4px;font-family:var(--font-mono);letter-spacing:.06em}
+.ef .es{font-size:.62rem;color:var(--muted)}
+.ef .ev{font-size:.6rem;font-family:var(--font-mono);margin-top:3px;color:var(--green)}
+
+/* ── SUBNET CALCULATOR ── */
+.subnet-box{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:18px;margin:14px 0}
+.subnet-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.subnet-row input{background:var(--surface);border:1px solid var(--border2);color:var(--green);padding:9px 12px;border-radius:4px;font-family:var(--font-mono);font-size:.88rem;flex:1;min-width:140px;outline:none;transition:border-color .2s}
+.subnet-row input:focus{border-color:var(--green);box-shadow:0 0 8px rgba(0,255,65,.2)}
+.subnet-row button{background:var(--green-dim);color:var(--green);border:1px solid var(--green);padding:9px 20px;border-radius:4px;cursor:pointer;font-weight:700;font-size:.85rem;font-family:var(--font-mono);transition:all .2s}
+.subnet-row button:hover{background:var(--green);color:#000;box-shadow:0 0 16px rgba(0,255,65,.4)}
+.sres{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.srf{background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:10px}
+.srf .sl2{font-size:.68rem;color:var(--muted);margin-bottom:4px;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.06em}
+.srf .sv{font-family:var(--font-mono);font-weight:700;color:var(--green);font-size:.9rem;text-shadow:0 0 8px rgba(0,255,65,.3)}
+
+/* ── TCP DIAGRAM ── */
+.tcp-diag{margin:16px 0}
+
+/* ── VLAN ── */
+.vlan-box{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:18px;margin:14px 0}
+.vhost{border:2px solid var(--border);border-radius:6px;padding:9px 12px;text-align:center;font-size:.82rem;cursor:pointer;transition:all .2s;background:var(--surface);font-family:var(--font-mono)}
+.vhost:hover{transform:translateY(-3px);box-shadow:0 0 14px rgba(0,255,65,.2);border-color:var(--green)}
+.vswitch{background:rgba(0,212,255,.06);border:2px solid var(--blue);border-radius:6px;padding:7px 30px;text-align:center;font-weight:700;color:var(--blue);font-size:.85rem;margin:6px auto;width:fit-content;font-family:var(--font-mono);box-shadow:0 0 12px rgba(0,212,255,.15)}
+
+/* ── 802.1Q TAG ── */
+.dot1q{display:flex;gap:2px;margin:12px 0;overflow-x:auto}
+.tfield{display:flex;flex-direction:column;align-items:center;padding:10px 4px;border-radius:5px;text-align:center;min-width:62px}
+.tf-name{font-size:.62rem;font-weight:700;text-transform:uppercase;margin-bottom:3px;font-family:var(--font-mono)}
+.tf-bits{font-size:.62rem;color:var(--muted)}
+.tf-val{font-size:.62rem;font-family:var(--font-mono);margin-top:2px;color:var(--green)}
+
+/* ── CORE NETWORK ── */
+.core-wrap{background:#020808;border:1px solid rgba(0,255,65,.2);border-radius:8px;position:relative;height:480px;overflow:hidden;margin:14px 0;box-shadow:0 0 30px rgba(0,255,65,.05) inset}
+.core-svg{position:absolute;inset:0;width:100%;height:100%}
+.cn{position:absolute;display:flex;flex-direction:column;align-items:center;cursor:pointer;z-index:2;transform:translate(-50%,-50%)}
+.cn-icon{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;border:2px solid transparent;transition:all .25s}
+.cn:hover .cn-icon{transform:scale(1.25);box-shadow:0 0 20px rgba(0,255,65,.5)}
+.cn-name{font-size:.6rem;font-weight:700;color:var(--text);margin-top:4px;text-align:center;font-family:var(--font-mono)}
+.cn-ip{font-size:.55rem;color:var(--green);font-family:var(--font-mono)}
+.core-tip{position:absolute;background:rgba(2,5,5,.97);border:1px solid rgba(0,255,65,.3);border-radius:6px;padding:12px 14px;font-size:.75rem;pointer-events:none;z-index:20;display:none;min-width:210px;box-shadow:0 0 20px rgba(0,255,65,.1),0 4px 20px rgba(0,0,0,.8);font-family:var(--font-mono)}
+.core-tip h4{color:var(--green);margin-bottom:8px;font-size:.82rem}
+.core-tip p{color:var(--muted);margin-bottom:2px;font-size:.75rem}
+.core-tip span{color:var(--blue);font-family:var(--font-mono)}
+.core-controls{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.core-btn{background:var(--surface2);border:1px solid var(--border2);color:var(--muted);padding:6px 14px;border-radius:4px;cursor:pointer;font-size:.75rem;font-family:var(--font-mono);transition:all .2s}
+.core-btn:hover,.core-btn.active{background:rgba(0,255,65,.08);border-color:var(--green);color:var(--green);box-shadow:0 0 10px rgba(0,255,65,.15)}
+.core-status{font-size:.75rem;color:var(--muted);margin-top:8px;font-family:var(--font-mono)}
+
+/* ── PACKET JOURNEY ── */
+.pkt-journey{overflow-x:auto;margin:14px 0}
+.pj-step{display:flex;align-items:center;gap:0;margin-bottom:8px}
+.pj-node{background:var(--surface2);border:1px solid var(--border);padding:8px 12px;border-radius:6px;font-size:.8rem;text-align:center;min-width:100px;font-family:var(--font-mono)}
+.pj-arrow{color:var(--muted);padding:0 6px;font-size:.9rem}
+
+/* ── STATUS BAR ── */
+.status-bar{position:fixed;bottom:0;left:0;right:0;z-index:500;background:rgba(5,8,8,.97);border-top:1px solid rgba(0,255,65,.2);padding:4px 16px;display:flex;gap:20px;align-items:center;font-family:var(--font-mono);font-size:.68rem;backdrop-filter:blur(12px)}
+.sb-item{color:var(--muted);display:flex;align-items:center;gap:6px}
+.sb-item span{color:var(--green)}
+.sb-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.sb-right{margin-left:auto;display:flex;gap:16px}
+
+/* ── WIRESHARK FULL UI ── */
+.ws-window{background:#1a1a1a;border:1px solid #3a3a3a;border-radius:6px;overflow:hidden;font-family:var(--font-mono);font-size:.76rem;margin:14px 0;box-shadow:0 8px 40px rgba(0,0,0,.8)}
+.ws-titlebar{background:linear-gradient(180deg,#2d2d2d,#242424);padding:6px 12px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #3a3a3a;user-select:none}
+.ws-win-btn{width:12px;height:12px;border-radius:50%;display:inline-block;cursor:pointer}
+.ws-win-close{background:#ff5f57;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+.ws-win-min{background:#febc2e;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+.ws-win-max{background:#28c840;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+.ws-title-text{flex:1;text-align:center;color:#c0c0c0;font-size:.76rem;font-weight:600}
+.ws-menubar{background:#2a2a2a;padding:3px 8px;display:flex;gap:0;border-bottom:1px solid #3a3a3a}
+.ws-menu-item{padding:4px 10px;color:#c8c8c8;cursor:pointer;border-radius:3px;font-size:.73rem;transition:background .1s}
+.ws-menu-item:hover{background:#404040}
+.ws-toolbar2{background:#222;padding:5px 8px;display:flex;gap:4px;align-items:center;border-bottom:1px solid #3a3a3a;flex-wrap:wrap}
+.ws-tb-btn{background:#333;border:1px solid #444;color:#c0c0c0;padding:3px 8px;border-radius:3px;cursor:pointer;font-size:.7rem;font-family:var(--font-mono);transition:all .15s;white-space:nowrap}
+.ws-tb-btn:hover{background:#404040;border-color:#666}
+.ws-tb-btn.ws-capture-active{background:#1a3a1a;border-color:#00aa33;color:#00ff66;box-shadow:0 0 6px rgba(0,170,50,.3)}
+.ws-tb-sep{width:1px;height:20px;background:#444;margin:0 3px}
+.ws-filter-bar{background:#1c1c1c;padding:5px 8px;display:flex;gap:6px;align-items:center;border-bottom:1px solid #3a3a3a}
+.ws-filter-input{flex:1;background:#0d0d0d;border:1px solid #555;color:#e0e0e0;padding:4px 8px;border-radius:3px;font-family:var(--font-mono);font-size:.76rem;outline:none;transition:border-color .2s}
+.ws-filter-input.filter-valid{border-color:#2ea043;background:#0d1a0d}
+.ws-filter-input.filter-invalid{border-color:#da3633;background:#1a0d0d}
+.ws-filter-btn{background:#333;border:1px solid #555;color:#c0c0c0;padding:4px 8px;border-radius:3px;cursor:pointer;font-size:.7rem;font-family:var(--font-mono);white-space:nowrap}
+.ws-filter-btn:hover{background:#404040}
+.ws-filter-clear{background:none;border:none;color:#888;cursor:pointer;font-size:.9rem;padding:2px 5px;line-height:1}
+.ws-filter-clear:hover{color:#ff5f57}
+.ws-col-head{display:grid;grid-template-columns:44px 76px 130px 130px 64px 48px 1fr;background:#2d2d2d;border-bottom:2px solid #444;user-select:none}
+.ws-col-h{padding:5px 6px;color:#a0a0a0;font-size:.71rem;font-weight:700;border-right:1px solid #3a3a3a;text-transform:uppercase;letter-spacing:.04em;cursor:col-resize}
+.ws-col-h:last-child{border-right:none}
+.ws-col-h:hover{background:#353535}
+.ws-pkt-list{height:200px;overflow-y:auto;background:#1a1a1a}
+.ws-pkt-list::-webkit-scrollbar{width:8px}
+.ws-pkt-list::-webkit-scrollbar-track{background:#111}
+.ws-pkt-list::-webkit-scrollbar-thumb{background:#444;border-radius:2px}
+.ws-row{display:grid;grid-template-columns:44px 76px 130px 130px 64px 48px 1fr;padding:2px 0;border-bottom:1px solid #111;cursor:pointer;transition:filter .1s}
+.ws-row:hover{filter:brightness(1.2)}
+.ws-row.ws-sel{outline:2px solid #4080ff;outline-offset:-2px;filter:brightness(1.25)}
+.ws-cell{padding:2px 6px;font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d0d0d0}
+/* Authentic Wireshark row colors — dark mode adapted */
+.ws-row.p-http{background:rgba(80,40,120,.45)}
+.ws-row.p-tcp{background:rgba(30,60,100,.45)}
+.ws-row.p-dns{background:rgba(20,70,40,.45)}
+.ws-row.p-arp{background:rgba(80,70,10,.45)}
+.ws-row.p-icmp{background:rgba(80,30,30,.45)}
+.ws-row.p-udp{background:rgba(20,60,70,.45)}
+/* protocol color for proto cell */
+.ws-cell.proto-http{color:#c084fc;font-weight:700}
+.ws-cell.proto-tcp{color:#7cb4f5}
+.ws-cell.proto-dns{color:#6ee7b7}
+.ws-cell.proto-arp{color:#fcd34d}
+.ws-cell.proto-icmp{color:#fca5a5}
+.ws-cell.c-no{color:#888}
+.ws-cell.c-time{color:#666}
+.ws-cell.c-src{color:#7dd3b5}
+.ws-cell.c-dst{color:#f87171}
+.ws-cell.c-len{color:#888}
+.ws-panes{display:grid;grid-template-rows:auto auto;border-top:1px solid #3a3a3a}
+.ws-detail-pane{background:#141414;border-bottom:1px solid #3a3a3a;min-height:130px;padding:8px 10px;overflow-y:auto;max-height:200px}
+.ws-detail-pane::-webkit-scrollbar{width:6px}
+.ws-detail-pane::-webkit-scrollbar-thumb{background:#333}
+.ws-tree-row{padding:1px 4px;cursor:pointer;border-radius:2px;display:flex;align-items:flex-start;gap:4px;line-height:1.5}
+.ws-tree-row:hover{background:#222}
+.ws-tree-arrow{color:#888;font-size:.7rem;width:12px;flex-shrink:0;margin-top:1px}
+.ws-tree-icon{color:#6090d0;font-size:.65rem;flex-shrink:0;margin-top:2px}
+.ws-tree-key{color:#60a0f0}
+.ws-tree-val{color:#d0d0d0}
+.ws-tree-child{margin-left:20px}
+.ws-tree-child .ws-tree-key{color:#50c080}
+.ws-tree-child .ws-tree-val{color:#e0e0e0}
+.ws-hex-pane{background:#0d0d0d;padding:8px 10px;font-family:var(--font-mono);font-size:.68rem;line-height:1.9;min-height:80px;overflow-x:auto}
+.ws-hex-pane::-webkit-scrollbar{height:6px}
+.ws-hex-pane::-webkit-scrollbar-thumb{background:#333}
+.hex-offset{color:#555;display:inline-block;width:42px;user-select:none}
+.hex-bytes{color:#6a8a6a;display:inline-block;min-width:300px}
+.hex-hl{color:#60a0f0;font-weight:700}
+.hex-ascii{color:#505050;display:inline-block;margin-left:12px}
+.hex-ascii .ha-hl{color:#80c0ff}
+.ws-statusbar{background:#2a2a2a;padding:4px 10px;display:flex;gap:10px;align-items:center;border-top:1px solid #3a3a3a;font-size:.7rem}
+.ws-sb-left{color:#888;flex:1}
+.ws-sb-mid{color:#888;flex:1;text-align:center}
+.ws-sb-right{color:#888;text-align:right}
+.ws-sb-green{color:#28a745}
+.ws-pkt-counter{color:#ffd60a;font-weight:700}
+
+/* ── CHEAT SHEET ── */
+.cs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin:14px 0}
+.cs-card{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:14px}
+.cs-card h4{color:var(--green);font-family:var(--font-mono);font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.cs-row{display:flex;justify-content:space-between;align-items:center;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.03);font-size:.8rem}
+.cs-row:last-child{border-bottom:none}
+.cs-port{font-family:var(--font-mono);color:var(--green);font-weight:700;font-size:.78rem}
+.cs-desc{color:var(--muted);font-size:.78rem}
+.cs-formula{background:rgba(0,255,65,.06);border:1px solid rgba(0,255,65,.2);border-radius:4px;padding:8px 10px;font-family:var(--font-mono);font-size:.78rem;color:var(--green);margin:5px 0}
+
+/* ── DARK/LIGHT TRANSITIONS ── */
+body,.card,.nav-wrap,.hero,.ws-window,table,pre,input,button{transition:background-color .3s,border-color .3s,color .3s}
+
+/* ── BOOT SEQUENCE ANIMATION ── */
+@keyframes typeIn{from{opacity:0;max-height:0}to{opacity:1;max-height:200px}}
+.boot-line{animation:typeIn .05s ease forwards;overflow:hidden}
+</style>
+</head>
+<body>
+
+<canvas id="matrix-canvas"></canvas>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-content">
+    <div class="hero-tag">// FIT9137 :: COMPUTER NETWORKS :: WEEKS 6-10</div>
+    <h1><span class="h1-green">INTERACTIVE</span> <span class="h1-blue">LEARNING</span> GUIDE</h1>
+    <p>$ init study_session --mode=cybersec --weeks=6..10 --features=all<span class="cursor">|</span></p>
+    <div class="badge-row">
+      <span class="badge">[WIRESHARK-SIM]</span>
+      <span class="badge">[CORE-EMULATOR]</span>
+      <span class="badge">[SUBNET-CALC]</span>
+      <span class="badge">[QA-ANSWERED]</span>
+      <span class="badge">[CHEAT-SHEET]</span>
+      <span class="badge">[DARK/LIGHT]</span>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav-wrap">
+  <div class="nav-inner">
+    <div class="nav">
+      <button class="nav-btn active" onclick="showWeek('w6')" id="nb-w6">W6 — Protocols<span class="prog-badge" id="pb-w6">0%</span></button>
+      <button class="nav-btn" onclick="showWeek('w7')" id="nb-w7">W7 — LAN/VLAN<span class="prog-badge" id="pb-w7">0%</span></button>
+      <button class="nav-btn" onclick="showWeek('w8')" id="nb-w8">W8 — Ethernet<span class="prog-badge" id="pb-w8">0%</span></button>
+      <button class="nav-btn" onclick="showWeek('w9')" id="nb-w9">W9 — IP/TCP<span class="prog-badge" id="pb-w9">0%</span></button>
+      <button class="nav-btn" onclick="showWeek('w10')" id="nb-w10">W10 — AppLayer<span class="prog-badge" id="pb-w10">0%</span></button>
+      <button class="nav-btn" onclick="showWeek('ws')" id="nb-ws">// WIRESHARK</button>
+      <button class="nav-btn" onclick="showWeek('core')" id="nb-core">// CORE-EMU</button>
+      <button class="nav-btn" onclick="showWeek('cheat')" id="nb-cheat">// CHEAT-SHEET</button>
+    </div>
+    <input class="nav-search" id="nav-search" type="text" placeholder="search..." oninput="globalSearch(this.value)">
+    <button class="theme-toggle" onclick="toggleTheme()" id="theme-btn">[DARK MODE]</button>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ═══════════════════════════════════════════ WEEK 6 ═══ -->
+<div id="w6" class="week-section active">
+  <div class="sec-head">
+    <div class="sec-tag" style="background:rgba(191,90,242,.12);color:#bf5af2;border:1px solid rgba(191,90,242,.3)">// WEEK 6</div>
+    <h1>Protocol Layering &amp; Network Tools</h1>
+    <p>$ load_module protocols.layers wireshark.basics encapsulation.theory</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(191,90,242,.15)">📜</div><h2>What is a Protocol?</h2></div>
+    <p>A <strong>protocol</strong> is a set of rules that govern how data is sent and received between devices. Both sides must agree on the same rules — like a language.</p>
+    <div class="info"><strong>Key properties:</strong> message format, message order, actions on send/receive, and error handling rules.</div>
+    <h3>The TCP/IP Stack (5 Layers)</h3>
+    <p style="font-size:.82rem;color:var(--muted)">Hover each layer to see its role:</p>
+    <div class="stack">
+      <div class="sl sl-a">Application Layer<div class="sl-info">HTTP, SMTP, DNS, FTP — what apps use. PDU = <strong>Message</strong></div></div>
+      <div class="sl sl-t">Transport Layer<div class="sl-info">TCP / UDP — end-to-end delivery, port numbers. PDU = <strong>Segment</strong></div></div>
+      <div class="sl sl-n">Network Layer<div class="sl-info">IP — logical addressing, routing between networks. PDU = <strong>Packet / Datagram</strong></div></div>
+      <div class="sl sl-d">Data Link Layer<div class="sl-info">Ethernet / WiFi — MAC addressing, link-to-link. PDU = <strong>Frame</strong></div></div>
+      <div class="sl sl-p">Physical Layer<div class="sl-info">Bits on wire — voltages, radio waves, fibre. PDU = <strong>Bit</strong></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(0,212,255,.12)">📦</div><h2>Encapsulation &amp; Decapsulation</h2></div>
+    <p><strong>Encapsulation:</strong> each layer wraps data from the layer above by adding its own header (and sometimes trailer). Data travels <em>down</em> the stack when sending:</p>
+    <div style="display:flex;flex-direction:column;gap:4px;margin:14px 0">
+      <div style="background:rgba(191,90,242,.1);border:1px solid rgba(191,90,242,.3);border-radius:6px;padding:10px 14px"><span style="color:#bf5af2;font-weight:700;font-family:var(--font-mono);display:inline-block;width:160px">Application</span><span style="color:var(--green);font-family:var(--font-mono);font-size:.8rem">[ HTTP Data ]</span></div>
+      <div style="background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.3);border-radius:6px;padding:10px 14px"><span style="color:#00d4ff;font-weight:700;font-family:var(--font-mono);display:inline-block;width:160px">Transport</span><span style="color:var(--green);font-family:var(--font-mono);font-size:.8rem">[ TCP Header ][ HTTP Data ]</span></div>
+      <div style="background:rgba(0,255,65,.06);border:1px solid rgba(0,255,65,.25);border-radius:6px;padding:10px 14px"><span style="color:#00ff41;font-weight:700;font-family:var(--font-mono);display:inline-block;width:160px">Network</span><span style="color:var(--green);font-family:var(--font-mono);font-size:.8rem">[ IP Header ][ TCP Header ][ HTTP Data ]</span></div>
+      <div style="background:rgba(255,214,10,.06);border:1px solid rgba(255,214,10,.25);border-radius:6px;padding:10px 14px"><span style="color:#ffd60a;font-weight:700;font-family:var(--font-mono);display:inline-block;width:160px">Data Link</span><span style="color:var(--green);font-family:var(--font-mono);font-size:.8rem">[ Eth Header ][ IP ][ TCP ][ HTTP Data ][ FCS ]</span></div>
+      <div style="background:rgba(255,45,85,.07);border:1px solid rgba(255,45,85,.25);border-radius:6px;padding:10px 14px"><span style="color:#ff2d55;font-weight:700;font-family:var(--font-mono);display:inline-block;width:160px">Physical</span><span style="color:var(--green);font-family:var(--font-mono);font-size:.8rem">101011010010110100110101... (bits)</span></div>
+    </div>
+    <p><strong>Decapsulation</strong> is the reverse — the receiving side strips headers moving <em>up</em> the stack.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(0,255,65,.1)">🔀</div><h2>Multiplexing, Demultiplexing &amp; Sockets</h2></div>
+    <h3>Multiplexing / Demultiplexing</h3>
+    <p><strong>Multiplexing</strong> (at sender): the Transport layer collects data from multiple application processes and sends them over a single network connection, tagging each segment with a <strong>source port number</strong> to identify which application sent it.</p>
+    <p><strong>Demultiplexing</strong> (at receiver): the Transport layer uses the <strong>destination port number</strong> in the segment header to deliver incoming data to the correct application process. Port 80 → web server. Port 25 → mail server. Port 53 → DNS.</p>
+    <div class="info">Think of port numbers like apartment numbers in a building. The IP address gets the data to the right building (host), the port number delivers it to the right flat (process).</div>
+    <h3>Sockets</h3>
+    <p>A <strong>socket</strong> is the combination of an IP address and a port number, forming a unique endpoint. Written as <code>IP:port</code>.</p>
+    <table>
+      <tr><th>Socket</th><th>Example</th><th>Meaning</th></tr>
+      <tr><td>Client socket</td><td>10.1.1.5:54322</td><td>selene's ephemeral port for this connection</td></tr>
+      <tr><td>Server socket</td><td>10.1.1.71:80</td><td>www-argos web server listening on HTTP port</td></tr>
+    </table>
+    <p>A <strong>socket pair</strong> (client IP:port + server IP:port) uniquely identifies a single TCP connection. Two tabs in a browser can both connect to the same server on port 80 — they have different ephemeral source ports.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(0,255,65,.1)">📍</div><h2>Network Addressing</h2></div>
+    <table>
+      <tr><th>Address Type</th><th>Example</th><th>Layer</th><th>Scope</th></tr>
+      <tr><td>Domain Name</td><td>www.monash.edu</td><td>Application</td><td>Global (human-readable)</td></tr>
+      <tr><td>IP Address</td><td>130.194.64.145</td><td>Network</td><td>Global (logical)</td></tr>
+      <tr><td>MAC Address</td><td>00:1A:2B:3C:4D:5E</td><td>Data Link</td><td>Local link only</td></tr>
+      <tr><td>Port Number</td><td>80 (HTTP), 443 (HTTPS)</td><td>Transport</td><td>Process on a host</td></tr>
+    </table>
+    <ul>
+      <li><strong>DNS</strong> — translates domain names → IP addresses</li>
+      <li><strong>ARP</strong> — translates IP addresses → MAC addresses (local network only)</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(0,212,255,.12)">💻</div><h2>Terminal Commands — Week 6</h2></div>
+    <h3>nslookup — DNS Lookup</h3>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><code>$ nslookup www.csse.monash.edu
+Server:   8.8.8.8
+Address:  8.8.8.8#53
+
+Non-authoritative answer:
+Name:     www.csse.monash.edu
+Address:  130.194.64.145</code></pre></div>
+
+    <h3>nslookup Interactive Mode (MX records)</h3>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><code>$ nslookup
+> set type=MX
+> argos.edu
+Server:   10.1.1.70
+Address:  10.1.1.70#53
+
+argos.edu   mail exchanger = 10 mail-argos.argos.edu.
+> set type=A
+> www-argos.argos.edu
+www-argos.argos.edu  address = 10.1.1.71
+> exit</code></pre></div>
+    <p>Interactive mode lets you change query type mid-session. <code>set type=MX</code> queries mail exchange records; <code>set type=NS</code> queries name servers.</p>
+
+    <h3>ifconfig / ip addr</h3>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><code>$ ip addr show      # Modern Linux
+$ ifconfig          # Linux/macOS (older)
+$ ipconfig          # Windows</code></pre></div>
+
+    <h3>ping — Test Connectivity</h3>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><code>$ ping 130.194.64.145
+PING 130.194.64.145: 56 data bytes
+64 bytes from 130.194.64.145: icmp_seq=0 ttl=54 time=12.4 ms</code></pre></div>
+
+    <h3>Common Wireshark Display Filters</h3>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><code>http                        # HTTP traffic only
+tcp                         # All TCP (includes HTTP)
+tcp.port == 80              # Specific port
+ip.src == 10.1.1.5          # From specific host
+ip.dst == 10.1.1.71         # To specific host
+dns                         # DNS queries/responses
+arp                         # ARP requests and replies
+http.request.method == "GET"  # HTTP GET only</code></pre></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(255,214,10,.15)">❓</div><h2>Workshop Questions — Week 6</h2></div>
+    <div class="decrypted-label">[DECRYPTED] // ALL ANSWERS VERIFIED</div>
+    <p style="font-size:.82rem;color:var(--muted);margin-bottom:12px">Frame 6 in Wireshark = HTTP GET to <span class="ic">www.csse.monash.edu/~guidot/</span></p>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggleQA(this,'w6')"><span>Q1: What type of PDU is frame 6?</span><span class="qa-arrow">▶</span></div>
+      <div class="qa-a"><div class="ans"><div class="ans-label">// ANSWER</div><p>It is a <strong>Frame</strong> — the PDU name at the Data Link layer. PDU names by layer: Message (Application), Segment (Transport), Packet/Datagram (Network), Frame (Data Link), Bit (Physical).</p><div class="ans-src">// src: FIT9137 Week 6 Workshop PDF — Wireshark capture analysis</div></div></div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggleQA(this,'w6')"><span>Q2: What URL is being accessed in frame 6?</span><span class="qa-arrow">▶</span></div>
+      <div class="qa-a"><div class="ans"><div class="ans-label">// ANSWER</div><p><strong>http://www.csse.monash.edu/~guidot/</strong> — visible in the HTTP layer: <code>GET /~guidot/ HTTP/1.1</code> with Host header <code>www.csse.monash.edu</code>.</p><div class="ans-src">// src: FIT9137 Week 6 Workshop PDF</div></div></div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggleQA(this,'w6')"><span>Q3: What is the destination IP address?</span><span class="qa-arrow">▶</span></div>
+      <div class="qa-a"><div class="ans"><div class="ans-label">// ANSWER</div><p><strong>130.194.64.145</strong> — the IP of www.csse.monash.edu, resolved via DNS before the TCP connection. Visible in the IP header of the packet.</p><div class="ans-src">// src: FIT9137 Week 6 Workshop PDF — IP layer analysis</div></div></div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggleQA(this,'w6')"><span>Q4: What is the total frame size?</span><span class="qa-arrow">▶</span></div>
+      <div class="qa-a"><div class="ans"><div class="ans-label">// ANSWER</div><p><strong>432 bytes</strong>. Includes: Ethernet header (14B) + IP header (20B) + TCP header (20B) + HTTP request payload (~378B).</p><div class="ans-src">// src: FIT9137 Week 6 Workshop PDF</div></div></div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggleQA(this,'w6')"><span>Q5: Which protocol layers are present in frame 6?</span><span class="qa-arrow">▶</span></div>
+      <div class="qa-a"><div class="ans"><div class="ans-label">// ANSWER</div><p>Four layers: <strong>Ethernet II</strong> (Data Link), <strong>IPv4</strong> (Network), <strong>TCP</strong> (Transport), <strong>HTTP</strong> (Application).</p><div class="ans-src">// src: FIT9137 Week 6 Workshop PDF — Wireshark protocol tree</div></div></div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggleQA(this,'w6')"><span>Q6: Name the PDU at each layer for this frame</span><span class="qa-arrow">▶</span></div>
+      <div class="qa-a"><div class="ans"><div class="ans-label">// ANSWER</div>
+      <table><tr><th>Layer</th><th>Protocol</th><th>PDU Name</th></tr>
+      <tr><td>Application</td><td>HTTP</td><td>Message</td></tr>
+      <tr><td>Transport</td><td>TCP</td><td>Segment</td></tr>
+      <tr><td>Network</td><td>IP</td><td>Packet (Datagram)</td></tr>
+      <tr><td>Data Link</td><td>Ethernet</td><td>Frame</td></tr>
+      <tr><td>Physical</td><td>—</td><td>Bit</td></tr></table>
+      <div class="ans-src">// src: FIT9137 Week 6 Applied PDF</div></div></div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggleQA(this,'w6')"><span>Q7: What is the difference between a router and a switch for protocol layers?</span><span class="qa-arrow">▶</span></div>
+      <div class="qa-a"><div class="ans"><div class="ans-label">// ANSWER</div><p>A <strong>switch</strong> operates at Layer 2 (Data Link) — reads MAC addresses only, forwards frames within a LAN. A <strong>router</strong> operates at Layer 3 (Network) — reads IP addresses to forward packets between different networks. Routers connect networks; switches connect devices within a network.</p><div class="ans-src">// src: FIT9137 Week 6 Applied PDF</div></div></div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggleQA(this,'w6')"><span>Q8: What is encapsulation? Give a real-world analogy.</span><span class="qa-arrow">▶</span></div>
+      <div class="qa-a"><div class="ans"><div class="ans-label">// ANSWER</div><p>Encapsulation is adding a header (and possibly trailer) from each layer around the data from above — like putting a letter inside an envelope. The letter = your data. The envelope = the frame. The address on the outside = MAC/IP addresses. Each layer only reads its own "envelope" and passes inner contents upward. <strong>Decapsulation</strong> removes layers going up.</p><div class="ans-src">// src: FIT9137 Week 6 Applied PDF</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ WEEK 7 ═══ -->
+<div id="w7" class="week-section">
+  <div class="sec-head">
+    <div class="sec-tag" style="background:rgba(0,212,255,.1);color:#00d4ff;border:1px solid rgba(0,212,255,.3)">// WEEK 7</div>
+    <h1>LAN, Switches &amp; VLANs</h1>
+    <p>$ load_module lan.basics switches.cam vlan.tagging stp.loops promiscuous.mode</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(0,212,255,.1)">🔌</div><h2>Local Area Networks &amp; Switching</h2></div>
+    <p>A <strong>LAN</strong> is a network confined to a limited area where devices share the same broadcast domain.</p>
+    <h3>Shared (Hub) vs Switched Ethernet</h3>
+    <table>
+      <tr><th>Property</th><th>Hub (Shared)</th><th>Switch</th></tr>
+      <tr><td>Collision domain</td><td>All devices share one</td><td>Each port has its own</td></tr>
+      <tr><td>Bandwidth</td><td>~50% usable (collisions)</td><td>~95% usable</td></tr>
+      <tr><td>Frame visibility</td><td>All devices see all frames</td><td>Unicast to specific port only</td></tr>
+      <tr><td>Security</td><td>Low — trivially sniffed</td><td>Higher</td></tr>
+    </table>
+    <h3>How a Switch Builds its CAM Table</h3>
+    <ul>
+      <li><strong>Learning:</strong> On frame arrival, record source MAC → port number</li>
+      <li><strong>Forwarding:</strong> If dest MAC is known → send to that port only (unicast)</li>
+      <li><strong>Flooding:</strong> If dest MAC unknown → send to ALL ports except source (unknown unicast flood)</li>
+      <li><strong>Broadcasts</strong> (FF:FF:FF:FF:FF:FF) are always flooded to all ports</li>
+    </ul>
+    <div class="info">A switch's CAM table maps MAC → port. It does NOT contain IP addresses. That is the router's routing table job.</div>
+    <h3>Promiscuous Mode</h3>
+    <p><strong>Promiscuous mode</strong> is a NIC setting where the card passes ALL frames to the OS — not just those addressed to it. <strong>Wireshark requires promiscuous mode</strong> to capture traffic from other hosts.</p>
+    <div class="danger"><strong>Security note:</strong> On a hub, any host in promiscuous mode captures everyone's traffic. On a switch this is mitigated (only your traffic reaches you) unless the switch is ARP-spoofed or MAC-flooded.</div>
+    <h3>Switch vs Router</h3>
+    <table>
+      <tr><th>Feature</th><th>Switch</th><th>Router</th></tr>
+      <tr><td>OSI Layer</td><td>Layer 2 (Data Link)</td><td>Layer 3 (Network)</td></tr>
+      <tr><td>Address used</td><td>MAC addresses</td><td>IP addresses</td></tr>
+      <tr><td>Table</td><td>CAM / MAC forwarding table</td><td>Routing table (IP prefixes)</td></tr>
+      <tr><td>Connects</td><td>Devices in same LAN</td><td>Different networks/subnets</td></tr>
+      <tr><td>Broadcasts</td><td>Forwards broadcasts</td><td>Blocks broadcasts (default)</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(255,45,85,.12)">🌀</div><h2>Spanning Tree Protocol (STP)</h2></div>
+    <p>Redundant switch links create physical loops. Without STP, a single broadcast frame loops forever, doubling exponentially until the network is unusable — a <strong>broadcast storm</strong>.</p>
+    <h3>How STP Prevents Broadcast Storms</h3>
+    <ul>
+      <li><strong>Root bridge election:</strong> Switches exchange BPDUs. The switch with the lowest Bridge ID (priority + MAC address) becomes root. Others find shortest path to root.</li>
+      <li><strong>Redundant ports blocked:</strong> Ports that would form loops are placed in Blocking state — they receive BPDUs but do not forward frames.</li>
+      <li><strong>Failover:</strong> If the active path fails, STP unblocks the standby port (30–50 sec classic STP; ~1–2 sec with RSTP 802.1w).</li>
+    </ul>
+    <h3>STP Port States</h3>
+    <table>
+      <tr><th>State</th><th>Forwards Data?</th><th>Learns MACs?</th><th>Role</th></tr>
+      <tr><td><span style="color:var(--red)">Blocking</span></td><td>No</td><td>No</td><td>Loop prevention; BPDUs only</td></tr>
+      <tr><td><span style="color:var(--yellow)">Listening</span></td><td>No</td><td>No</td><td>Root bridge election in progress</td></tr>
+      <tr><td><span style="color:var(--blue)">Learning</span></td><td>No</td><td>Yes</td><td>Building MAC table pre-forward</td></tr>
+      <tr><td><span style="color:var(--green)">Forwarding</span></td><td>Yes</td><td>Yes</td><td>Normal operation</td></tr>
+      <tr><td><span style="color:var(--muted)">Disabled</span></td><td>No</td><td>No</td><td>Administratively shut down</td></tr>
+    </table>
+    <div class="info"><strong>RSTP (802.1w)</strong> is the modern replacement — convergence in ~1–2 seconds instead of 30–50 seconds. All modern switches use RSTP.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(191,90,242,.12)">🏷️</div><h2>VLANs — Virtual LANs</h2></div>
+    <p>A <strong>VLAN</strong> logically segments a physical switch into multiple isolated broadcast domains. Cross-VLAN communication requires a router or Layer 3 switch.</p>
+    <h3>Talos Corp VLAN Diagram — Click a Host</h3>
+    <div class="vlan-box">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px">
+        <div>
+          <div style="color:var(--green);font-weight:700;font-size:.75rem;font-family:var(--font-mono);margin-bottom:6px">// VLAN 10 — Sales</div>
+          <div class="vhost" style="border-color:rgba(0,255,65,.4);color:var(--green)" onclick="showVLAN('alice')">Alice<br><span style="font-size:.68rem;color:var(--muted)">179.58.10.101</span></div>
+          <div class="vhost" style="border-color:rgba(0,255,65,.4);color:var(--green);margin-top:6px" onclick="showVLAN('zeus')">Zeus<br><span style="font-size:.68rem;color:var(--muted)">179.58.10.102</span></div>
+        </div>
+        <div>
+          <div style="color:var(--blue);font-weight:700;font-size:.75rem;font-family:var(--font-mono);margin-bottom:6px">// VLAN 20 — IT</div>
+          <div class="vhost" style="border-color:rgba(0,212,255,.4);color:var(--blue)" onclick="showVLAN('david')">David<br><span style="font-size:.68rem;color:var(--muted)">179.58.7.55</span></div>
+        </div>
+        <div>
+          <div style="color:var(--orange);font-weight:700;font-size:.75rem;font-family:var(--font-mono);margin-bottom:6px">// VLAN 30 — Accounts</div>
+          <div class="vhost" style="border-color:rgba(255,159,10,.4);color:var(--orange)" onclick="showVLAN('hera')">Hera<br><span style="font-size:.68rem;color:var(--muted)">179.58.11.60</span></div>
+        </div>
+      </div>
+      <div id="vlan-info" style="background:var(--surface);border:1px solid rgba(0,255,65,.2);border-radius:5px;padding:12px;font-size:.84rem;color:var(--muted);display:none;font-family:var(--font-mono)"></div>
+    </div>
+    <h3>IEEE 802.1Q VLAN Tag (4 bytes added to Ethernet frame)</h3>
+    <div class="dot1q">
+      <div class="tfield" style="background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.3);flex:2"><div class="tf-name" style="color:#00d4ff">TPID</div><div class="tf-bits">16 bits</div><div class="tf-val">0x8100</div></div>
+      <div class="tfield" style="background:rgba(255,214,10,.1);border:1px solid rgba(255,214,10,.3);flex:1"><div class="tf-name" style="color:#ffd60a">PCP</div><div class="tf-bits">3 bits</div><div class="tf-val">Priority</div></div>
+      <div class="tfield" style="background:rgba(255,45,85,.1);border:1px solid rgba(255,45,85,.3);min-width:50px"><div class="tf-name" style="color:#ff2d55">DEI</div><div class="tf-bits">1 bit</div><div class="tf-val">Drop?</div></div>
+      <div class="tfield" style="background:rgba(0,255,65,.08);border:1px solid rgba(0,255,65,.3);flex:4"><div class="tf-name" style="color:#00ff41">VID</div><div class="tf-bits">12 bits</div><div class="tf-val">VLAN ID 0–4095</div></div>
+    </div>
+    <ul>
+      <li><strong>TPID</strong>: Always <code>0x8100</code> — marks 802.1Q tagged frame</li>
+      <li><strong>PCP</strong>: 3 bits, values 0–7, QoS priority</li>
+      <li><strong>DEI</strong>: 1 bit, drop eligible during congestion</li>
+      <li><strong>VID</strong>: 12 bits = 4096 possible VLANs; VLAN 0 and 4095 reserved → 4094 usable</li>
+    </ul>
+    <h3>Trunk vs Access Ports</h3>
+    <p><strong>Access port</strong>: connects to end device; one VLAN; switch adds/removes 802.1Q tag transparently to the device.</p>
+    <p><strong>Trunk port</strong>: connects switches or routers; carries multiple VLANs simultaneously; each frame tagged with VID.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(255,214,10,.12)">❓</div><h2>Workshop Questions — Week 7</h2></div>
+    <div class="decrypted-label">[DECRYPTED] // TALOS CORP VLAN SCENARIO</div>
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggleQA(this,'w7')"><span>Q1: Can Alice communicate directly with Zeus?</span><span class="qa-arrow">▶</span></div>
+      <div class="qa-a"><div class="ans"><div class="ans-label">// ANSWER</div><p><strong>Yes.</strong> Both are in VLAN 10 — same broadcast domain. Direct L2 communication through the switch; no router needed.</p><div class="ans-src">// src: FIT9137 Week 7 Workshop PDF</div></div></div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggleQA(this,'w7')"><span>Q2: Can Alice communicate directly with Hera?</span><span class="qa-arrow">▶</span></div>
+      <div class="qa-a"><div class="ans"><div class="ans-label">// ANSWER</div><p><strong>No.</strong> Alice is VLAN 10; Hera is VLAN 30. Different VLANs require a router (or Layer 3 switch) to route between subnets.</p><div class="ans-src">// src: FIT9137 Week 7 Workshop PDF</div></div></div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggleQA(this,'w7')"><span>Q3: What is a trunk link and why is it needed?</span><span class="qa-arrow">▶</span></div>
+      <div class="qa-a"><div class="ans"><div class="ans-label">// ANSWER</div><p>A trunk link carries frames from multiple VLANs simultaneously between switches using 802.1Q tags. Without trunks you would need a separate physical cable per VLAN.</p><div class="ans-src">// src: FIT9137 Week 7 Workshop</div></div></div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggleQA(this,'w7')"><span>Q4: What are the fields of an 802.1Q tag?</span><span class="qa-arrow">▶</span></div>
+      <div class="qa-a"><div class="ans"><div class="ans-label">// ANSWER</div><p><strong>TPID</strong> (16b, 0x8100), <strong>PCP</strong> (3b, priority 0–7), <strong>DEI</strong> (1b, drop eligible), <strong>VID</strong> (12b, VLAN ID 0–4095). VID identifies the VLAN.</p><div class="ans-src">// src: FIT9137 Week 7 Workshop</div></div></div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggleQA(this,'w7')"><span>Q5: How many VLANs can a 12-bit VID support?</span><span class="qa-arrow">▶</span></div>
+      <div class="qa-a"><div class="ans"><div class="ans-label">// ANSWER</div><p>2<sup>12</sup> = <strong>4096</strong> (0–4095). VLAN 0 and 4095 reserved → <strong>4094 usable VLANs</strong>.</p><div class="ans-src">// src: FIT9137 Week 7 Workshop</div></div></div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggleQA(this,'w7')"><span>Q6: What does a switch do for an unknown destination MAC?</span><span class="qa-arrow">▶</span></div>
+      <div class="qa-a"><div class="ans"><div class="ans-label">// ANSWER</div><p>It <strong>floods</strong> the frame — sends to all ports except the incoming one. When the destination replies, the switch learns its MAC and port for future frames.</p><div class="ans-src">// src: FIT9137 Week 7 Workshop</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ WEEK 8 ═══ -->
+<div id="w8" class="week-section">
+  <div class="sec-head">
+    <div class="sec-tag" style="background:rgba(255,214,10,.1);color:#ffd60a;border:1px solid rgba(255,214,10,.3)">// WEEK 8</div>
+    <h1>Physical &amp; Data Link Layer — Ethernet Frames</h1>
+    <p>$ load_module ethernet.frames mac.tracking arp.spoofing mtu.fragmentation</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(255,214,10,.12)">📋</div><h2>Ethernet (IEEE 802.3) Frame Structure</h2></div>
+    <p>An Ethernet frame wraps an IP packet for delivery across a local network — like an outer envelope replaced at each router hop.</p>
+    <div class="eth-frame">
+      <div class="ef" style="background:rgba(191,90,242,.1);border:1px solid rgba(191,90,242,.3);flex:1"><div class="el" style="color:#bf5af2">Preamble</div><div class="es">7 bytes</div><div class="ev">10101010...</div></div>
+      <div class="ef" style="background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.3);min-width:50px"><div class="el" style="color:#00d4ff">SFD</div><div class="es">1 byte</div><div class="ev">10101011</div></div>
+      <div class="ef" style="background:rgba(0,255,65,.08);border:1px solid rgba(0,255,65,.3);flex:2"><div class="el" style="color:#00ff41">Dst MAC</div><div class="es">6 bytes</div><div class="ev">00:00:00:aa:00:03</div></div>
+      <div class="ef" style="background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.25);flex:2"><div class="el" style="color:#00d4ff">Src MAC</div><div class="es">6 bytes</div><div class="ev">00:00:00:aa:00:02</div></div>
+      <div class="ef" style="background:rgba(255,214,10,.08);border:1px solid rgba(255,214,10,.25);flex:1"><div class="el" style="color:#ffd60a">Type</div><div class="es">2 bytes</div><div class="ev">0x0800</div></div>
+      <div class="ef" style="background:rgba(255,45,85,.06);border:1px solid rgba(255,45,85,.2);flex:4"><div class="el" style="color:#ff2d55">Payload (IP)</div><div class="es">46–1500 bytes</div><div class="ev">IP Header + Data</div></div>
+      <div class="ef" style="background:rgba(191,90,242,.1);border:1px solid rgba(191,90,242,.3);flex:1"><div class="el" style="color:#bf5af2">FCS</div><div class="es">4 bytes</div><div class="ev">CRC-32</div></div>
+    </div>
+    <table>
+      <tr><th>Field</th><th>Size</th><th>Purpose</th></tr>
+      <tr><td>Preamble</td><td>7 bytes</td><td>Alternating 10101010... to sync receiver clock</td></tr>
+      <tr><td>SFD</td><td>1 byte</td><td>Start Frame Delimiter (10101011)</td></tr>
+      <tr><td>Destination MAC</td><td>6 bytes</td><td>Next-hop device MAC (not the final destination)</td></tr>
+      <tr><td>Source MAC</td><td>6 bytes</td><td>Sending interface MAC</td></tr>
+      <tr><td>EtherType</td><td>2 bytes</td><td>0x0800=IPv4, 0x86DD=IPv6, 0x0806=ARP, 0x8100=802.1Q</td></tr>
+      <tr><td>Payload</td><td>46–1500 B</td><td>The IP packet being carried</td></tr>
+      <tr><td>FCS</td><td>4 bytes</td><td>CRC-32 error detection — discard on mismatch</td></tr>
+    </table>
+    <div class="info"><strong>Lunchbox analogy:</strong> Ethernet frame = lunchbox. IP packet inside = the food. MAC addresses on outside = who is passing it now. IP addresses inside = who it's ultimately for. Each router replaces the outer box (new MAC addresses), food stays the same.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(0,212,255,.1)">📏</div><h2>MTU — Maximum Transmission Unit</h2></div>
+    <p>The <strong>MTU</strong> is the largest IP payload an Ethernet frame can carry. Standard Ethernet MTU = <strong>1500 bytes</strong>.</p>
+    <table>
+      <tr><th>Link Type</th><th>MTU</th></tr>
+      <tr><td>Standard Ethernet (IEEE 802.3)</td><td>1500 bytes</td></tr>
+      <tr><td>Jumbo frames (modern switches)</td><td>Up to 9000 bytes</td></tr>
+      <tr><td>IPv4 minimum</td><td>576 bytes</td></tr>
+      <tr><td>IPv6 minimum</td><td>1280 bytes</td></tr>
+    </table>
+    <h3>Why MTU Matters</h3>
+    <ul>
+      <li>IP datagrams larger than the MTU are <strong>fragmented</strong> — split into smaller pieces, each sent as a separate packet</li>
+      <li>IPv4 header Flags/Fragment Offset fields manage reassembly at the destination</li>
+      <li><strong>DF (Don't Fragment)</strong> flag: tells routers "send ICMP error instead of fragmenting"</li>
+      <li>Modern TCP uses <strong>Path MTU Discovery</strong> to avoid fragmentation entirely</li>
+    </ul>
+    <div class="warn">In the CORE lab, all VMs use the 1500-byte Ethernet MTU. HTTP responses over ~1500 bytes will be fragmented and appear as multiple packets in Wireshark.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(255,45,85,.12)">⚠️</div><h2>ARP Spoofing (Security Angle)</h2></div>
+    <div class="classified-label">[CLASSIFIED] // ATTACK VECTOR — EDUCATIONAL</div>
+    <p>ARP has no authentication — any device can send a gratuitous ARP reply claiming any IP. Attackers exploit this:</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><code># Legitimate ARP:
+selene (10.1.1.5) broadcasts: "Who has 10.1.1.1? Tell 10.1.1.5"
+phoenix (10.1.1.1) replies: "10.1.1.1 is at AA:BB:CC:DD:EE:FF"
+
+# ARP Spoofing (MITM attack):
+Attacker sends gratuitous ARP: "10.1.1.1 is at [ATTACKER_MAC]"
+selene's ARP cache poisoned → sends traffic to attacker
+Attacker forwards traffic → Man-in-the-Middle, victim unaware
+
+# Defence:
+- Dynamic ARP Inspection (DAI) on managed switches
+- Static ARP entries for critical hosts
+- HTTPS (encrypted even if intercepted)</code></pre></div>
+    <div class="danger">ARP spoofing is illegal without explicit permission. Understanding attacks is essential for building defences.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(0,255,65,.1)">🔍</div><h2>MAC Addresses Across a Router</h2></div>
+    <p><strong>MAC addresses change at every router hop. IP addresses stay the same end-to-end.</strong></p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><code>Alice (00:00:00:aa:00:02) ---- Router eth0 (00:00:00:aa:00:00)
+                               Router eth1 (00:00:00:aa:00:01) ---- Bob (00:00:00:aa:00:03)</code></pre></div>
+    <h3>Segment 1: Alice → Router eth0</h3>
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:14px;margin:8px 0">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;font-size:.82rem;font-family:var(--font-mono)">
+        <div><div style="color:var(--muted);font-size:.68rem">Src MAC</div><div style="color:var(--green)">00:00:00:aa:00:02</div><div style="color:var(--muted2);font-size:.68rem">Alice</div></div>
+        <div><div style="color:var(--muted);font-size:.68rem">Dst MAC</div><div style="color:var(--red)">00:00:00:aa:00:00</div><div style="color:var(--muted2);font-size:.68rem">Router eth0</div></div>
+        <div><div style="color:var(--muted);font-size:.68rem">Src IP</div><div style="color:var(--blue)">10.0.0.1</div><div style="color:var(--muted2);font-size:.68rem">Alice</div></div>
+        <div><div style="color:var(--muted);font-size:.68rem">Dst IP</div><div style="color:var(--blue)">10.0.1.1</div><div style="color:var(--muted2);font-size:.68rem">Bob</div></div>
+      </div>
+    </div>
+    <h3>Segment 2: Router eth1 → Bob</h3>
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:14px;margin:8px 0">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;font-size:.82rem;font-family:var(--font-mono)">
+        <div><div style="color:var(--muted);font-size:.68rem">Src MAC</div><div style="color:var(--green)">00:00:00:aa:00:01</div><div style="color:var(--muted2);font-size:.68rem">Router eth1</div></div>
+        <div><div style="color:var(--muted);font-size:.68rem">Dst MAC</div><div style="color:var(--red)">00:00:00:aa:00:03</div><div style="color:var(--muted2);font-size:.68rem">Bob</div></div>
+        <div><div style="color:var(--muted);font-size:.68rem">Src IP</div><div style="color:var(--blue)">10.0.0.1</div><div style="color:var(--muted2);font-size:.68rem">Still Alice</div></div>
+        <div><div style="color:var(--muted);font-size:.68rem">Dst IP</div><div style="color:var(--blue)">10.0.1.1</div><div style="color:var(--muted2);font-size:.68rem">Still Bob</div></div>
+      </div>
+    </div>
+    <div class="success"><strong>Key insight:</strong> Router strips Alice's frame, reads IP packet, creates brand-new frame with its eth1 MAC as source and Bob's MAC as destination. IP addresses inside never changed.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(255,214,10,.12)">❓</div><h2>Workshop Questions — Week 8</h2></div>
+    <div class="decrypted-label">[DECRYPTED] // ETHERNET FRAME ANALYSIS</div>
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggleQA(this,'w8')"><span>Q1: What is Alice's MAC address?</span><span class="qa-arrow">▶</span></div>
+      <div class="qa-a"><div class="ans"><div class="ans-label">// ANSWER</div><p><strong>00:00:00:aa:00:02</strong> — Alice's NIC MAC as given in the CORE topology.</p><div class="ans-src">// src: FIT9137 Week 8 Workshop PDF</div></div></div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggleQA(this,'w8')"><span>Q2: When Alice sends to Bob, what MACs are on Alice's segment?</span><span class="qa-arrow">▶</span></div>
+      <div class="qa-a"><div class="ans"><div class="ans-label">// ANSWER</div><p>Src MAC = <strong>00:00:00:aa:00:02</strong> (Alice). Dst MAC = <strong>00:00:00:aa:00:00</strong> (Router eth0 — the gateway). Alice uses ARP to get the router's MAC, then sends to it as next-hop.</p><div class="ans-src">// src: FIT9137 Week 8 Workshop PDF</div></div></div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggleQA(this,'w8')"><span>Q3: What changes and stays the same crossing a router?</span><span class="qa-arrow">▶</span></div>
+      <div class="qa-a"><div class="ans"><div class="ans-label">// ANSWER</div>
+        <table><tr><th>Field</th><th>Changes?</th></tr>
+        <tr><td>Source IP</td><td>No — always original sender</td></tr>
+        <tr><td>Destination IP</td><td>No — always final destination</td></tr>
+        <tr><td>Source MAC</td><td>Yes — router's outgoing interface MAC</td></tr>
+        <tr><td>Destination MAC</td><td>Yes — next hop's MAC address</td></tr>
+        <tr><td>TTL</td><td>Yes — decremented by 1 per router</td></tr></table>
+      <div class="ans-src">// src: FIT9137 Week 8 Workshop PDF</div></div></div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggleQA(this,'w8')"><span>Q4: What does EtherType 0x0800 mean?</span><span class="qa-arrow">▶</span></div>
+      <div class="qa-a"><div class="ans"><div class="ans-label">// ANSWER</div><p><strong>0x0800</strong> = IPv4 payload. 0x86DD = IPv6. 0x0806 = ARP. 0x8100 = 802.1Q VLAN tag. Tells receiver what protocol is in the payload.</p><div class="ans-src">// src: FIT9137 Week 8 Workshop</div></div></div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggleQA(this,'w8')"><span>Q5: What is the purpose of FCS?</span><span class="qa-arrow">▶</span></div>
+      <div class="qa-a"><div class="ans"><div class="ans-label">// ANSWER</div><p><strong>FCS</strong> (Frame Check Sequence) = 4-byte CRC-32 checksum. Sender computes it; receiver recalculates — mismatch → frame discarded. Error <em>detection</em> only (not correction) at the Data Link layer.</p><div class="ans-src">// src: FIT9137 Week 8 Workshop</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ WEEK 9 ═══ -->
+<div id="w9" class="week-section">
+  <div class="sec-head">
+    <div class="sec-tag" style="background:rgba(0,255,65,.08);color:#00ff41;border:1px solid rgba(0,255,65,.3)">// WEEK 9</div>
+    <h1>Network Layer, IP Addressing &amp; Transport Layer</h1>
+    <p>$ load_module ipv4.headers cidr.subnetting nat.rfc1918 tcp.udp routing.protocols</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(0,255,65,.1)">🌐</div><h2>IPv4 Header Fields</h2></div>
+    <table>
+      <tr><th>Field</th><th>Size</th><th>Purpose</th></tr>
+      <tr><td>Version</td><td>4 bits</td><td>IP version (4 for IPv4)</td></tr>
+      <tr><td>IHL</td><td>4 bits</td><td>Header length in 32-bit words (usually 5 = 20 bytes)</td></tr>
+      <tr><td>DSCP/ECN</td><td>8 bits</td><td>QoS markings</td></tr>
+      <tr><td>Total Length</td><td>16 bits</td><td>Total IP datagram size (header + data)</td></tr>
+      <tr><td>Identification</td><td>16 bits</td><td>Fragment ID for reassembly</td></tr>
+      <tr><td>Flags</td><td>3 bits</td><td>DF (Don't Fragment), MF (More Fragments)</td></tr>
+      <tr><td>Fragment Offset</td><td>13 bits</td><td>Position of fragment in original datagram</td></tr>
+      <tr><td>TTL</td><td>8 bits</td><td>Decremented at each router; discarded at 0 (prevents loops)</td></tr>
+      <tr><td>Protocol</td><td>8 bits</td><td>6=TCP, 17=UDP, 1=ICMP</td></tr>
+      <tr><td>Header Checksum</td><td>16 bits</td><td>Error detection for header only</td></tr>
+      <tr><td>Source IP</td><td>32 bits</td><td>Sender's IP address</td></tr>
+      <tr><td>Destination IP</td><td>32 bits</td><td>Receiver's IP address</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(0,212,255,.1)">📊</div><h2>CIDR Notation &amp; Subnetting</h2></div>
+    <h3>CIDR (Classless Inter-Domain Routing) Explained</h3>
+    <p>CIDR replaces rigid classful addressing with a <strong>prefix length</strong> that explicitly states how many bits are the network portion. Written as <code>IP/prefix</code>.</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><code>Example: 10.1.1.0/26
+
+IP address:    00001010.00000001.00000001.00|000000
+Subnet mask:   11111111.11111111.11111111.11|000000  (/26)
+                                             ^^
+                                     network  host
+                                     bits(26) bits(6)
+
+Network:   10.1.1.0     (all host bits = 0)
+Broadcast: 10.1.1.63    (all host bits = 1)
+First host:10.1.1.1
+Last host: 10.1.1.62
+Hosts:     2^6 - 2 = 62 usable addresses</code></pre></div>
+
+    <h3>Subnet Calculation Rules</h3>
+    <ul>
+      <li><strong>Subnet mask from prefix:</strong> first <em>n</em> bits are 1, rest are 0. /26 = 11111111.11111111.11111111.11000000 = 255.255.255.192</li>
+      <li><strong>Network address:</strong> IP AND subnet mask (all host bits = 0)</li>
+      <li><strong>Broadcast:</strong> Network address OR inverted mask (all host bits = 1)</li>
+      <li><strong>Usable hosts:</strong> 2<sup>(32 - prefix)</sup> − 2</li>
+    </ul>
+
+    <h3>Classful Addressing (legacy reference)</h3>
+    <table>
+      <tr><th>Class</th><th>First Octet Range</th><th>Default Mask</th><th>Hosts/Network</th></tr>
+      <tr><td>A</td><td>1–126</td><td>/8 (255.0.0.0)</td><td>16,777,214</td></tr>
+      <tr><td>B</td><td>128–191</td><td>/16 (255.255.0.0)</td><td>65,534</td></tr>
+      <tr><td>C</td><td>192–223</td><td>/24 (255.255.255.0)</td><td>254</td></tr>
+      <tr><td>D</td><td>224–239</td><td>N/A</td><td>Multicast</td></tr>
+    </table>
+
+    <h3>Interactive Subnet Calculator</h3>
+    <div class="subnet-box">
+      <div class="subnet-row">
+        <input id="subnet-ip" type="text" placeholder="IP e.g. 10.1.1.0" value="10.1.1.0">
+        <input id="subnet-prefix" type="number" placeholder="Prefix e.g. 26" value="26" min="0" max="32">
+        <button onclick="calcSubnet()">// CALCULATE</button>
+      </div>
+      <div class="sres" id="sres">
+        <div class="srf"><div class="sl2">Network Address</div><div class="sv" id="sr-net">10.1.1.0</div></div>
+        <div class="srf"><div class="sl2">Subnet Mask</div><div class="sv" id="sr-mask">255.255.255.192</div></div>
+        <div class="srf"><div class="sl2">Broadcast Address</div><div class="sv" id="sr-bcast">10.1.1.63</div></div>
+        <div class="srf"><div class="sl2">First Usable Host</div><div class="sv" id="sr-first">10.1.1.1</div></div>
+        <div class="srf"><div class="sl2">Last Usable Host</div><div class="sv" id="sr-last">10.1.1.62</div></div>
+        <div class="srf"><div class="sl2">Usable Hosts</div><div class="sv" id="sr-count">62</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(191,90,242,.12)">🏠</div><h2>Private IP Ranges (RFC 1918) &amp; NAT</h2></div>
+    <h3>RFC 1918 Private Address Ranges</h3>
+    <p>These IP ranges are reserved for private networks and are <strong>not routable on the public internet</strong>. They appear throughout the CORE lab topology.</p>
+    <table>
+      <tr><th>Range</th><th>CIDR</th><th>Class</th><th>Addresses</th><th>Used in CORE lab</th></tr>
+      <tr><td>10.0.0.0 – 10.255.255.255</td><td>10.0.0.0/8</td><td>A</td><td>~16.7 million</td><td>10.1.1.x subnets (argos)</td></tr>
+      <tr><td>172.16.0.0 – 172.31.255.255</td><td>172.16.0.0/12</td><td>B</td><td>~1 million</td><td>172.16.1.x (DMZ, delos)</td></tr>
+      <tr><td>192.168.0.0 – 192.168.255.255</td><td>192.168.0.0/16</td><td>C</td><td>~65,000</td><td>192.168.1.x (internal, delos)</td></tr>
+    </table>
+    <h3>NAT — Network Address Translation</h3>
+    <p>Since private IPs are not routable on the internet, <strong>NAT</strong> translates private source IPs to a public IP when packets leave a private network.</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><code>Private host:   192.168.1.20:54321  →  [NAT router]  →  203.0.113.5:54321
+                  (helios)                  (phoenix)          (public IP)
+
+Return traffic: 203.0.113.5:54321  →  [NAT router]  →  192.168.1.20:54321
+                 (public IP)            translates back      (helios)</code></pre></div>
+    <ul>
+      <li><strong>Masquerade / PAT (Port Address Translation)</strong>: many private hosts share one public IP, differentiated by source port</li>
+      <li>NAT breaks end-to-end IP transparency — a common critique from a pure networking standpoint</li>
+      <li>IPv6 was designed to eliminate the need for NAT by providing enough public addresses for everyone</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(0,212,255,.1)">⚡</div><h2>TCP vs UDP Comparison</h2></div>
+    <table>
+      <tr><th>Feature</th><th>TCP</th><th>UDP</th></tr>
+      <tr><td>Connection</td><td>Connection-oriented (3-way handshake)</td><td>Connectionless (fire and forget)</td></tr>
+      <tr><td>Reliability</td><td>Guaranteed delivery + ordering</td><td>No guarantee — packets may be lost/reordered</td></tr>
+      <tr><td>Speed</td><td>Slower (overhead of ACKs, retransmission)</td><td>Faster (minimal overhead)</td></tr>
+      <tr><td>Flow control</td><td>Yes (sliding window)</td><td>No</td></tr>
+      <tr><td>Error detection</td><td>Yes (checksum + retransmit)</td><td>Checksum only (no retransmit)</td></tr>
+      <tr><td>Use cases</td><td>HTTP, SMTP, FTP, SSH — where accuracy matters</td><td>DNS, DHCP, video streaming, VoIP, online gaming</td></tr>
+      <tr><td>Header size</td><td>20–60 bytes</td><td>8 bytes (fixed)</td></tr>
+      <tr><td>PDU name</td><td>Segment</td><td>Datagram</td></tr>
+    </table>
+    <div class="info"><strong>In the CORE lab:</strong> DNS uses UDP (port 53) for queries/responses. HTTP uses TCP (port 80). SMTP uses TCP (port 25). DHCP uses UDP (ports 67/68).</div>
+
+    <h3>TCP 3-Way Handshake</h3>
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:14px;margin:8px 0;font-family:var(--font-mono);font-size:.8rem">
+      <div style="display:flex;gap:8px;margin-bottom:8px;align-items:center"><span style="color:var(--blue);width:120px">Client →</span><span style="color:var(--text)">SYN (seq=x) — "I want to connect"</span></div>
+      <div style="display:flex;gap:8px;margin-bottom:8px;align-items:center"><span style="color:var(--purple);width:120px">← Server</span><span style="color:var(--text)">SYN-ACK (seq=y, ack=x+1) — "OK, and you?"</span></div>
+      <div style="display:flex;gap:8px;align-items:center"><span style="color:var(--green);width:120px">Client →</span><span style="color:var(--text)">ACK (ack=y+1) — "Connected. Ready."</span></div>
+    </div>
+    <h3>TCP 4-Way Teardown</h3>
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:14px;margin:8px 0;font-family:var(--font-mono);font-size:.8rem">
+      <div style="display:flex;gap:8px;margin-bottom:6px;align-items:center"><span style="color:var(--blue);width:120px">Client →</span><span style="color:var(--muted)">FIN — "I'm done sending"</span></div>
+      <div style="display:flex;gap:8px;margin-bottom:6px;align-items:center"><span style="color:var(--purple);width:120px">← Server</span><span style="color:var(--muted)">ACK — "Noted"</span></div>
+      <div style="display:flex;gap:8px;margin-bottom:6px;align-items:center"><span style="color:var(--purple);width:120px">← Server</span><span style="color:var(--muted)">FIN — "I'm also done"</span></div>
+      <div style="display:flex;gap:8px;align-items:center"><span style="color:var(--blue);width:120px">Client →</span><span style="color:var(--muted)">ACK — "Goodbye"</span></div>
+    </div>
+    <div class="info">4 steps (not 3) because TCP is full-duplex — each direction closes independently. Client FIN closes one direction; server FIN closes the other.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(255,214,10,.12)">🔢</div><h2>Well-Known Port Numbers</h2></div>
+    <div class="encrypted-label">[ENCRYPTED] // PORT TABLE — MEMORISE FOR EXAM</div>
+    <table>
+      <tr><th>Port</th><th>Protocol</th><th>Transport</th><th>Description</th></tr>
+      <tr><td><span style="color:var(--green);font-family:var(--font-mono)">20/21</span></td><td>FTP</td><td>TCP</td><td>File Transfer Protocol (20=data, 21=control)</td></tr>
+      <tr><td><span style="color:var(--green);font-family:var(--font-mono)">22</span></td><td>SSH</td><td>TCP</td><td>Secure Shell — encrypted remote login</td></tr>
+      <tr><td><span style="color:var(--green);font-family:var(--font-mono)">23</span></td><td>Telnet</td><td>TCP</td><td>Remote login (plaintext — insecure)</td></tr>
+      <tr><td><span style="color:var(--green);font-family:var(--font-mono)">25</span></td><td>SMTP</td><td>TCP</td><td>Email sending (server-to-server)</td></tr>
+      <tr><td><span style="color:var(--green);font-family:var(--font-mono)">53</span></td><td>DNS</td><td>UDP/TCP</td><td>Domain Name System queries</td></tr>
+      <tr><td><span style="color:var(--green);font-family:var(--font-mono)">67/68</span></td><td>DHCP</td><td>UDP</td><td>67=server, 68=client — IP address assignment</td></tr>
+      <tr><td><span style="color:var(--green);font-family:var(--font-mono)">80</span></td><td>HTTP</td><td>TCP</td><td>HyperText Transfer Protocol — web (plaintext)</td></tr>
+      <tr><td><span style="color:var(--green);font-family:var(--font-mono)">110</span></td><td>POP3</td><td>TCP</td><td>Post Office Protocol v3 — email retrieval</td></tr>
+      <tr><td><span style="color:var(--green);font-family:var(--font-mono)">143</span></td><td>IMAP</td><td>TCP</td><td>Internet Message Access Protocol — email sync</td></tr>
+      <tr><td><span style="color:var(--green);font-family:var(--font-mono)">443</span></td><td>HTTPS</td><td>TCP</td><td>HTTP over TLS/SSL — encrypted web</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(0,255,65,.1)">🗺️</div><h2>ARP, DHCP, DNS &amp; Routing</h2></div>
+    <h3>ARP — Address Resolution Protocol</h3>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><code>Who has 10.1.1.70? Tell 10.1.1.5         ← ARP Request (broadcast, FF:FF:FF:FF:FF:FF)
+10.1.1.70 is at 00:00:00:aa:00:70        ← ARP Reply (unicast back to requester)
+
+# View ARP cache:
+$ arp -n
+Address          HWtype  HWaddress           Flags
+10.1.1.70        ether   00:00:00:aa:00:70   C</code></pre></div>
+
+    <h3>DHCP DORA Process</h3>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0">
+      <div style="background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.3);border-radius:5px;padding:8px;text-align:center"><div style="color:var(--blue);font-weight:700;font-size:.75rem;font-family:var(--font-mono)">1. DISCOVER</div><div style="color:var(--muted);font-size:.72rem;margin-top:4px">Client broadcasts: "Anyone have an IP?"</div></div>
+      <div style="background:rgba(0,255,65,.06);border:1px solid rgba(0,255,65,.25);border-radius:5px;padding:8px;text-align:center"><div style="color:var(--green);font-weight:700;font-size:.75rem;font-family:var(--font-mono)">2. OFFER</div><div style="color:var(--muted);font-size:.72rem;margin-top:4px">Server: "Take 10.1.1.10/26"</div></div>
+      <div style="background:rgba(255,214,10,.06);border:1px solid rgba(255,214,10,.25);border-radius:5px;padding:8px;text-align:center"><div style="color:var(--yellow);font-weight:700;font-size:.75rem;font-family:var(--font-mono)">3. REQUEST</div><div style="color:var(--muted);font-size:.72rem;margin-top:4px">Client: "Yes, I'll take that"</div></div>
+      <div style="background:rgba(191,90,242,.08);border:1px solid rgba(191,90,242,.25);border-radius:5px;padding:8px;text-align:center"><div style="color:var(--purple);font-weight:700;font-size:.75rem;font-family:var(--font-mono)">4. ACK</div><div style="color:var(--muted);font-size:.72rem;margin-top:4px">Server: "Confirmed, leased"</div></div>
+    </div>
+
+    <h3>Routing Protocols: RIP vs OSPF</h3>
+    <table>
+      <tr><th>Feature</th><th>RIP</th><th>OSPF</th></tr>
+      <tr><td>Type</td><td>Distance Vector</td><td>Link State</td></tr>
+      <tr><td>Algorithm</td><td>Bellman-Ford</td><td>Dijkstra (SPF)</td></tr>
+      <tr><td>Metric</td><td>Hop count (max 15)</td><td>Cost (bandwidth-based)</td></tr>
+      <tr><td>Updates</td><td>Periodic every 30s</td><td>Event-triggered (LSA floods)</td></tr>
+      <tr><td>Convergence</td><td>Slow (minutes)</td><td>Fast (seconds)</td></tr>
+      <tr><td>Scale</td><td>Small networks only</td><td>Large enterprise</td></tr>
+      <tr><td>Knowledge</td><td>Neighbours only</td><td>Full network topology</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(255,214,10,.12)">❓</div><h2>Workshop &amp; Applied Questions — Week 9</h2></div>
+    <div class="decrypted-label">[DECRYPTED] // SUBNET CALCULATIONS + TCP ANALYSIS</div>
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggleQA(this,'w9')"><span>Q1: Is 202.9.95.188 Class A, B, or C?</span><span class="qa-arrow">▶</span></div>
+      <div class="qa-a"><div class="ans"><div class="ans-label">// ANSWER</div><p><strong>Class C.</strong> First octet 202 falls in 192–223 → Class C. Default mask /24 (255.255.255.0), 254 usable hosts. (Modern networks use the explicit subnet mask, not class.)</p><div class="ans-src">// src: FIT9137 Applied Week 9 Solution PDF</div></div></div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggleQA(this,'w9')"><span>Q2: For 192.168.0.0/16 — how many usable hosts?</span><span class="qa-arrow">▶</span></div>
+      <div class="qa-a"><div class="ans"><div class="ans-label">// ANSWER</div><p><strong>65,534 usable hosts.</strong> /16 → 32−16 = 16 host bits. 2<sup>16</sup> = 65,536 − 2 = <strong>65,534</strong>. Network: 192.168.0.0. Broadcast: 192.168.255.255.</p><div class="ans-src">// src: FIT9137 Applied Week 9 Solution PDF</div></div></div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggleQA(this,'w9')"><span>Q3: For 130.194.76.0/23 — what is the broadcast address?</span><span class="qa-arrow">▶</span></div>
+      <div class="qa-a"><div class="ans"><div class="ans-label">// ANSWER</div><p><strong>130.194.77.255.</strong> /23 → 9 host bits. Third octet 76 = 01001100. The last bit of the third octet is a host bit. All host bits = 1: third octet becomes 01001101 = 77. Fourth octet all 1s = 255. Broadcast = 130.194.77.255.</p><div class="ans-src">// src: FIT9137 Applied Week 9 Solution PDF</div></div></div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggleQA(this,'w9')"><span>Q4: For 130.194.66.64/26 — how many usable hosts?</span><span class="qa-arrow">▶</span></div>
+      <div class="qa-a"><div class="ans"><div class="ans-label">// ANSWER</div><p><strong>62 usable hosts.</strong> /26 → 6 host bits. 2<sup>6</sup> = 64 − 2 = <strong>62</strong>. Network: 130.194.66.64. Broadcast: 130.194.66.127. Hosts: .65 to .126.</p><div class="ans-src">// src: FIT9137 Applied Week 9 Solution PDF</div></div></div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggleQA(this,'w9')"><span>Q5: Why is TCP teardown 4 steps, not 3?</span><span class="qa-arrow">▶</span></div>
+      <div class="qa-a"><div class="ans"><div class="ans-label">// ANSWER</div><p>TCP is <strong>full-duplex</strong> — each direction must close independently. Client FIN closes client→server direction. Server ACKs but may still have data to send. Server FIN closes server→client direction. Client ACKs. The handshake is 3-way because SYN+ACK can be combined; teardown needs 4 because the server's ACK and FIN are separate events.</p><div class="ans-src">// src: FIT9137 Applied Week 9 Solution PDF</div></div></div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggleQA(this,'w9')"><span>Q6: What is the difference between RIP and OSPF?</span><span class="qa-arrow">▶</span></div>
+      <div class="qa-a"><div class="ans"><div class="ans-label">// ANSWER</div><p><strong>RIP</strong> = distance-vector; hop count metric (max 15); periodic updates every 30s; slow convergence; simple, small networks only. <strong>OSPF</strong> = link-state; cost metric (bandwidth-based); event-triggered LSA floods; fast convergence; knows full topology via Dijkstra; scales to large enterprise networks.</p><div class="ans-src">// src: FIT9137 Applied Week 9 Solution PDF</div></div></div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggleQA(this,'w9')"><span>Q7: In the TCP Wireshark analysis — how many data segments were sent?</span><span class="qa-arrow">▶</span></div>
+      <div class="qa-a"><div class="ans"><div class="ans-label">// ANSWER</div><p><strong>4 data segments</strong>, followed by a 4-way teardown (FIN/ACK/FIN/ACK). Full sequence: 3-way handshake (SYN/SYN-ACK/ACK) → 4 data segments with ACKs → teardown.</p><div class="ans-src">// src: FIT9137 Applied Week 9 Solution PDF — TCP Wireshark trace</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ WEEK 10 ═══ -->
+<div id="w10" class="week-section">
+  <div class="sec-head">
+    <div class="sec-tag" style="background:rgba(255,45,85,.1);color:#ff2d55;border:1px solid rgba(255,45,85,.3)">// WEEK 10</div>
+    <h1>Application Layer — HTTP, SMTP, DNS &amp; DHCP</h1>
+    <p>$ load_module http.methods https.tls smtp.sessions dns.zones dhcp.config postfix.bind</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(0,212,255,.1)">🌍</div><h2>HTTP — HyperText Transfer Protocol</h2></div>
+    <p>HTTP is the Application-layer protocol for the web. Runs over TCP port 80 (HTTPS on port 443).</p>
+    <h3>HTTP Methods</h3>
+    <table>
+      <tr><th>Method</th><th>Purpose</th><th>Has Body?</th><th>Idempotent?</th></tr>
+      <tr><td><span style="color:var(--green);font-family:var(--font-mono)">GET</span></td><td>Retrieve a resource</td><td>No</td><td>Yes</td></tr>
+      <tr><td><span style="color:var(--blue);font-family:var(--font-mono)">POST</span></td><td>Submit data, create resource</td><td>Yes</td><td>No</td></tr>
+      <tr><td><span style="color:var(--yellow);font-family:var(--font-mono)">PUT</span></td><td>Replace entire resource</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td><span style="color:var(--red);font-family:var(--font-mono)">DELETE</span></td><td>Delete a resource</td><td>No</td><td>Yes</td></tr>
+      <tr><td><span style="color:var(--purple);font-family:var(--font-mono)">HEAD</span></td><td>Like GET but returns headers only, no body</td><td>No</td><td>Yes</td></tr>
+      <tr><td><span style="color:var(--muted);font-family:var(--font-mono)">OPTIONS</span></td><td>Discover allowed methods for a resource</td><td>No</td><td>Yes</td></tr>
+    </table>
+    <h3>HTTP GET Request (via telnet)</h3>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><code>$ telnet www-argos.argos.edu 80
+Trying 10.1.1.71...
+Connected to www-argos.argos.edu.
+
+GET / HTTP/1.1
+Host: www-argos.argos.edu
+Connection: close
+                        ← blank line ends the request headers</code></pre></div>
+    <h3>HTTP Response</h3>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><code>HTTP/1.1 200 OK
+Date: Thu, 28 May 2026 10:00:00 GMT
+Server: Apache/2.4.41 (Ubuntu)
+Content-Length: 1234
+Content-Type: text/html; charset=UTF-8
+Connection: close
+
+&lt;!DOCTYPE html&gt;&lt;html&gt;...page content...&lt;/html&gt;</code></pre></div>
+    <h3>Common HTTP Status Codes</h3>
+    <table>
+      <tr><th>Code</th><th>Meaning</th></tr>
+      <tr><td>200 OK</td><td>Request succeeded</td></tr>
+      <tr><td>301 Moved Permanently</td><td>Resource has a new URL (permanent redirect)</td></tr>
+      <tr><td>304 Not Modified</td><td>Cached version still valid — don't resend body</td></tr>
+      <tr><td>404 Not Found</td><td>Resource does not exist on this server</td></tr>
+      <tr><td>500 Internal Server Error</td><td>Server-side failure</td></tr>
+    </table>
+    <h3>HTTP/0.9 vs HTTP/1.1</h3>
+    <table>
+      <tr><th>Feature</th><th>HTTP/0.9</th><th>HTTP/1.1</th></tr>
+      <tr><td>Request line</td><td><code>GET /path</code></td><td><code>GET /path HTTP/1.1</code></td></tr>
+      <tr><td>Host header</td><td>Not required</td><td>Mandatory</td></tr>
+      <tr><td>Response headers</td><td>None (body only)</td><td>Full headers + body</td></tr>
+      <tr><td>Persistent connections</td><td>No</td><td>Yes (keep-alive)</td></tr>
+      <tr><td>Virtual hosting</td><td>No</td><td>Yes (Host header)</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(255,45,85,.12)">🔒</div><h2>HTTPS &amp; TLS</h2></div>
+    <div class="encrypted-label">[ENCRYPTED] // SECURE CHANNEL</div>
+    <p>HTTPS = HTTP running over <strong>TLS (Transport Layer Security)</strong> on port <strong>443</strong>.</p>
+    <h3>How HTTPS Differs from HTTP</h3>
+    <table>
+      <tr><th>Feature</th><th>HTTP (port 80)</th><th>HTTPS (port 443)</th></tr>
+      <tr><td>Encryption</td><td>None — plaintext visible to anyone on the path</td><td>TLS encryption — only endpoints can read</td></tr>
+      <tr><td>Authentication</td><td>None</td><td>Server proves identity via TLS certificate</td></tr>
+      <tr><td>Integrity</td><td>None</td><td>HMAC ensures data not tampered in transit</td></tr>
+      <tr><td>Wireshark visibility</td><td>Can read all headers and body</td><td>Can see TCP stream; payload is ciphertext</td></tr>
+    </table>
+    <h3>TLS Handshake (simplified)</h3>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><code>Client → ClientHello (supported cipher suites, TLS version)
+Server → ServerHello + Certificate (public key)
+Client → verifies certificate against trusted CA
+Client → generates session key, encrypts with server public key
+Both  → derive symmetric session keys
+          All subsequent HTTP traffic encrypted with session key</code></pre></div>
+    <div class="info">In the CORE lab we use plain HTTP (port 80) for simplicity. In production, all web traffic should use HTTPS (port 443) with a valid TLS certificate.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(255,214,10,.12)">📧</div><h2>SMTP — Simple Mail Transfer Protocol</h2></div>
+    <p>SMTP sends email between mail servers (port 25) or from clients (port 587). Test manually with telnet:</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><code>$ telnet mail-argos.argos.edu 25
+220 mail-argos.argos.edu ESMTP Postfix
+
+HELO helios.delos.edu
+250 mail-argos.argos.edu
+
+MAIL FROM:&lt;user@delos.edu&gt;
+250 2.1.0 Ok
+
+RCPT TO:&lt;admin@argos.edu&gt;
+250 2.1.5 Ok
+
+DATA
+354 End data with &lt;CR&gt;&lt;LF&gt;.&lt;CR&gt;&lt;LF&gt;
+
+Subject: Test from Week 10 Lab
+
+Hello from the CORE network!
+.
+250 2.0.0 Ok: queued as ABC123
+
+QUIT
+221 2.0.0 Bye</code></pre></div>
+    <h3>Postfix Configuration (/etc/postfix/main.cf)</h3>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><code># /etc/postfix/main.cf — key fields for argos mail server
+
+myhostname = mail-argos.argos.edu
+# Fully qualified domain name of THIS mail server
+
+mydomain = argos.edu
+# The domain this server handles mail for
+
+myorigin = $mydomain
+# Domain appended to unqualified sender addresses
+
+mydestination = $myhostname, localhost, $mydomain
+# Which domains to accept mail for (deliver locally, not relay)
+
+mynetworks = 10.1.1.0/26 127.0.0.0/8
+# Trusted client networks allowed to relay mail through this server
+
+inet_interfaces = all
+# Listen on all network interfaces
+
+relayhost =
+# Empty = deliver directly (MX lookup); set to forward to a relay server</code></pre></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(0,255,65,.1)">🔖</div><h2>DNS Zones &amp; Configuration (BIND)</h2></div>
+    <p>In the CORE lab, <strong>sphinx</strong> is DNS master for <code>delos.edu</code> and <strong>ns-argos</strong> is authoritative for <code>argos.edu</code>.</p>
+    <h3>named.conf.local — Zone Declaration</h3>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><code># /etc/bind/named.conf.local (on ns-argos)
+
+zone "argos.edu" {
+    type master;
+    file "/etc/bind/db.argos.edu";
+};
+
+zone "1.1.10.in-addr.arpa" {
+    type master;
+    file "/etc/bind/db.10.1.1";    # Reverse DNS zone
+};</code></pre></div>
+    <h3>Zone File — db.argos.edu</h3>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><code>; /etc/bind/db.argos.edu
+$TTL 86400
+@   IN  SOA  ns-argos.argos.edu.  admin.argos.edu. (
+                2026052801  ; Serial (YYYYMMDDnn)
+                3600        ; Refresh (1 hour)
+                1800        ; Retry (30 min)
+                604800      ; Expire (1 week)
+                86400 )     ; Minimum TTL (1 day)
+
+; Name Servers
+@           IN  NS   ns-argos.argos.edu.
+
+; A Records (hostname → IPv4)
+ns-argos    IN  A    10.1.1.70
+www-argos   IN  A    10.1.1.71
+mail-argos  IN  A    10.1.1.72
+
+; MX Record (mail exchanger for argos.edu)
+@           IN  MX   10 mail-argos.argos.edu.
+
+; CNAME (alias)
+ftp         IN  CNAME www-argos.argos.edu.</code></pre></div>
+    <h3>DNS Record Types</h3>
+    <table>
+      <tr><th>Record</th><th>Purpose</th><th>Example</th></tr>
+      <tr><td>SOA</td><td>Start of Authority — zone metadata, serial number</td><td>Zone master info</td></tr>
+      <tr><td>NS</td><td>Authoritative name server for zone</td><td>argos.edu → ns-argos.argos.edu</td></tr>
+      <tr><td>A</td><td>Hostname → IPv4 address</td><td>www-argos → 10.1.1.71</td></tr>
+      <tr><td>AAAA</td><td>Hostname → IPv6 address</td><td>www-argos → 2001:db8::1</td></tr>
+      <tr><td>MX</td><td>Mail server for domain (priority + hostname)</td><td>argos.edu → mail-argos.argos.edu</td></tr>
+      <tr><td>CNAME</td><td>Alias → canonical name</td><td>ftp → www-argos.argos.edu</td></tr>
+      <tr><td>PTR</td><td>Reverse DNS: IP → hostname</td><td>71.1.1.10.in-addr.arpa → www-argos</td></tr>
+    </table>
+    <h3>DNS Resolution Process</h3>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><code>1. Browser checks local DNS cache
+2. OS checks /etc/hosts
+3. OS queries configured resolver (ns-argos: 10.1.1.70)
+4. If recursive: resolver asks root servers "Who handles .edu?"
+5. Root → .edu TLD server
+6. TLD → ns-argos.argos.edu (authoritative)
+7. ns-argos: "www-argos.argos.edu = 10.1.1.71, TTL=86400"
+8. Answer cached, returned to browser</code></pre></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(191,90,242,.12)">📋</div><h2>DHCP Configuration — phoenix router</h2></div>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><code># /etc/dhcp/dhcpd.conf (on phoenix)
+subnet 10.1.1.0 netmask 255.255.255.192 {
+    range 10.1.1.10 10.1.1.62;
+    option routers 10.1.1.1;               # Default gateway
+    option domain-name-servers 10.1.1.70;  # ns-argos
+    option domain-name "argos.edu";
+    default-lease-time 600;                # 10 minutes
+    max-lease-time 7200;                   # 2 hours
+}</code></pre></div>
+    <p>When <strong>selene</strong> boots, it runs DORA and receives an IP from 10.1.1.10–62 with gateway 10.1.1.1 and DNS 10.1.1.70.</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><code>$ dhclient eth0           # Request/renew IP via DHCP
+$ dhclient -r eth0        # Release current lease
+$ cat /var/lib/dhcp/dhclient.leases   # View lease file</code></pre></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(255,214,10,.12)">❓</div><h2>Workshop Questions — Week 10</h2></div>
+    <div class="decrypted-label">[DECRYPTED] // APPLICATION LAYER ANALYSIS</div>
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggleQA(this,'w10')"><span>Q1: What is the full HTTP/1.1 GET request format?</span><span class="qa-arrow">▶</span></div>
+      <div class="qa-a"><div class="ans"><div class="ans-label">// ANSWER</div>
+      <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><code>GET /path/to/resource HTTP/1.1
+Host: www-argos.argos.edu
+User-Agent: Mozilla/5.0 ...
+Accept: text/html
+Connection: keep-alive
+                    ← mandatory blank line signals end of headers</code></pre></div>
+      <p>Three-part request line: method (GET) + resource path + HTTP version. Host header mandatory in HTTP/1.1. Blank line signals end of headers.</p><div class="ans-src">// src: FIT9137 Week 10 Workshop PDF</div></div></div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggleQA(this,'w10')"><span>Q2: What does "telnet www-argos.argos.edu 80" do?</span><span class="qa-arrow">▶</span></div>
+      <div class="qa-a"><div class="ans"><div class="ans-label">// ANSWER</div><p>Opens a raw TCP connection to port 80 on www-argos.argos.edu (10.1.1.71). Port 80 = Apache HTTP server. Once connected you can manually type HTTP commands — demonstrating that HTTP is plain text over TCP, requiring no special client.</p><div class="ans-src">// src: FIT9137 Week 10 Workshop PDF</div></div></div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggleQA(this,'w10')"><span>Q3: What are the SMTP commands to send an email?</span><span class="qa-arrow">▶</span></div>
+      <div class="qa-a"><div class="ans"><div class="ans-label">// ANSWER</div>
+        <table><tr><th>Command</th><th>Purpose</th></tr>
+        <tr><td>HELO / EHLO</td><td>Greet server, identify yourself</td></tr>
+        <tr><td>MAIL FROM:</td><td>Specify sender address (envelope sender)</td></tr>
+        <tr><td>RCPT TO:</td><td>Specify recipient address</td></tr>
+        <tr><td>DATA</td><td>Begin message body; end with single . on its own line</td></tr>
+        <tr><td>QUIT</td><td>End session gracefully</td></tr></table>
+        <div class="ans-src">// src: FIT9137 Week 10 Workshop PDF — SMTP telnet activity</div></div></div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggleQA(this,'w10')"><span>Q4: What role does sphinx play in the CORE network?</span><span class="qa-arrow">▶</span></div>
+      <div class="qa-a"><div class="ans"><div class="ans-label">// ANSWER</div><p>Sphinx (10.0.3.2) is both a <strong>router</strong> (connecting three subnets: 10.0.3.x, 172.16.1.x, 192.168.1.x) and the <strong>DNS master/authoritative nameserver for delos.edu</strong>. It has four interfaces: Internet router link, DMZ (172.16.1.x, hosting www-delos), and internal network (192.168.1.x, hosting helios).</p><div class="ans-src">// src: FIT9137 Week 10 IMN topology file</div></div></div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggleQA(this,'w10')"><span>Q5: What is the difference between HTTP/0.9 and HTTP/1.1?</span><span class="qa-arrow">▶</span></div>
+      <div class="qa-a"><div class="ans"><div class="ans-label">// ANSWER</div><p>HTTP/0.9: GET only, no headers, server sends body then closes. HTTP/1.1: version in request line, mandatory Host header, full response headers (status codes, Content-Type, Date, Server), persistent connections (keep-alive), chunked transfer encoding, virtual hosting support.</p><div class="ans-src">// src: FIT9137 Week 10 Workshop PDF</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ WIRESHARK ═══ -->
+<div id="ws" class="week-section">
+  <div class="sec-head">
+    <div class="sec-tag" style="background:rgba(0,212,255,.1);color:#00d4ff;border:1px solid rgba(0,212,255,.3)">// INTERACTIVE</div>
+    <h1>Wireshark Simulator</h1>
+    <p>$ wireshark --interface=eth0 --capture-file=argos_capture.pcapng</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(0,212,255,.1)">🦈</div><h2>What is Wireshark?</h2></div>
+    <p>Wireshark is a <strong>packet analyser</strong> — it captures all network traffic on your interface and lets you inspect every layer of every frame. The most widely used tool for network troubleshooting, learning, and security analysis.</p>
+    <ul>
+      <li><strong>Packet list pane (top)</strong> — one row per captured packet: No. | Time | Src | Dst | Protocol | Length | Info</li>
+      <li><strong>Packet detail pane (middle)</strong> — expandable tree of protocol layers and fields</li>
+      <li><strong>Hex dump pane (bottom)</strong> — raw bytes of the selected packet in hex + ASCII</li>
+    </ul>
+    <p>Wireshark requires <strong>promiscuous mode</strong> on the NIC to see traffic not addressed to your host.</p>
+  </div>
+
+  <div class="card" style="padding:0;overflow:hidden">
+    <!-- AUTHENTIC WIRESHARK 4.x UI -->
+    <div class="ws-window">
+      <!-- Title bar -->
+      <div class="ws-titlebar">
+        <span class="ws-win-btn ws-win-close" title="Close"></span>
+        <span class="ws-win-btn ws-win-min" title="Minimize"></span>
+        <span class="ws-win-btn ws-win-max" title="Maximize"></span>
+        <span class="ws-title-text">Wireshark · argos_capture.pcapng [Wireshark 4.2.0 (v4.2.0)]</span>
+      </div>
+      <!-- Menu bar -->
+      <div class="ws-menubar">
+        <span class="ws-menu-item">File</span>
+        <span class="ws-menu-item">Edit</span>
+        <span class="ws-menu-item">View</span>
+        <span class="ws-menu-item">Go</span>
+        <span class="ws-menu-item">Capture</span>
+        <span class="ws-menu-item">Analyze</span>
+        <span class="ws-menu-item">Statistics</span>
+        <span class="ws-menu-item">Telephony</span>
+        <span class="ws-menu-item">Wireless</span>
+        <span class="ws-menu-item">Tools</span>
+        <span class="ws-menu-item">Help</span>
+      </div>
+      <!-- Main toolbar -->
+      <div class="ws-toolbar2">
+        <button class="ws-tb-btn ws-capture-active" id="ws-capture-btn" onclick="toggleCapture()">▶ Start</button>
+        <button class="ws-tb-btn" id="ws-stop-btn" onclick="toggleCapture()" style="background:#2a1a1a;border-color:#aa3333;color:#ff6666">■ Stop</button>
+        <button class="ws-tb-btn" onclick="clearPackets()">🔄 Restart</button>
+        <div class="ws-tb-sep"></div>
+        <button class="ws-tb-btn">📂 Open</button>
+        <button class="ws-tb-btn">💾 Save</button>
+        <div class="ws-tb-sep"></div>
+        <button class="ws-tb-btn">🔍 Find</button>
+        <button class="ws-tb-btn">◀ Prev</button>
+        <button class="ws-tb-btn">▶ Next</button>
+        <div class="ws-tb-sep"></div>
+        <button class="ws-tb-btn">A+</button>
+        <button class="ws-tb-btn">A-</button>
+        <button class="ws-tb-btn">🎨 Coloring</button>
+        <div class="ws-tb-sep"></div>
+        <span style="color:#888;font-size:.7rem;margin-left:4px">Packets: <span class="ws-pkt-counter" id="ws-pkt-total">0</span></span>
+        <span style="color:#888;font-size:.7rem;margin-left:12px">Displayed: <span class="ws-pkt-counter" id="ws-pkt-disp">0</span></span>
+      </div>
+      <!-- Display filter bar -->
+      <div class="ws-filter-bar">
+        <span style="color:#a0a0a0;font-size:.72rem;white-space:nowrap">Display Filter:</span>
+        <input class="ws-filter-input" id="ws-filter" type="text" placeholder='Apply a display filter... e.g. "http" or "tcp.port == 80"' oninput="filterPackets()" onkeydown="if(event.key==='Enter')filterPackets()">
+        <button class="ws-filter-clear" onclick="document.getElementById('ws-filter').value='';filterPackets()" title="Clear filter">✕</button>
+        <button class="ws-filter-btn" onclick="filterPackets()">Apply</button>
+        <button class="ws-filter-btn">Expression...</button>
+      </div>
+      <!-- Packet list column headers -->
+      <div class="ws-col-head">
+        <span class="ws-col-h">No.</span>
+        <span class="ws-col-h">Time</span>
+        <span class="ws-col-h">Source</span>
+        <span class="ws-col-h">Destination</span>
+        <span class="ws-col-h">Protocol</span>
+        <span class="ws-col-h">Length</span>
+        <span class="ws-col-h">Info</span>
+      </div>
+      <!-- Packet list -->
+      <div class="ws-pkt-list" id="ws-packets"></div>
+      <!-- Panes: detail + hex -->
+      <div class="ws-panes">
+        <div class="ws-detail-pane" id="ws-detail">
+          <span style="color:#555;font-size:.75rem;font-family:var(--font-mono)">// No packet selected — click a row above to inspect its layers</span>
+        </div>
+        <div class="ws-hex-pane" id="ws-hex">
+          <span style="color:#444;font-size:.68rem;font-family:var(--font-mono)">// Select a packet to see hex dump</span>
+        </div>
+      </div>
+      <!-- Wireshark status bar -->
+      <div class="ws-statusbar">
+        <span class="ws-sb-left" id="ws-sb-left">Ready to load or capture</span>
+        <span class="ws-sb-mid" id="ws-sb-mid"></span>
+        <span class="ws-sb-right"><span class="ws-sb-green">●</span> Profile: Default</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(0,255,65,.1)">📖</div><h2>Reading Wireshark — Frame 8 (HTTP GET) Explained</h2></div>
+    <p>Frame 8 = the HTTP GET request from selene (10.1.1.5) to www-argos (10.1.1.71), dissected layer by layer:</p>
+    <div style="background:#0a0d0a;border:1px solid rgba(0,255,65,.2);border-radius:6px;overflow:hidden;font-family:var(--font-mono);font-size:.78rem">
+      <div style="background:#1a2a1a;padding:8px 12px;color:#6090d0;border-bottom:1px solid rgba(0,255,65,.1)">▼ Frame 8: 432 bytes on wire (3456 bits), 432 bytes captured (3456 bits) on interface eth0, id 0</div>
+      <div style="padding:4px 12px 4px 28px;color:#505850">Arrival Time: Thu May 28 2026 10:00:09.000 | Frame length: 432 bytes</div>
+      <div style="background:#1a1a2a;border-top:1px solid rgba(0,255,65,.05);padding:8px 12px;color:#d0a020">▼ Ethernet II, Src: PcsCompu_aa:00:05 (00:00:00:aa:00:05), Dst: PcsCompu_aa:00:71 (00:00:00:aa:00:71)</div>
+      <div style="padding:4px 12px 4px 28px;color:#505850">● Destination: PcsCompu_aa:00:71 (00:00:00:aa:00:71) — www-argos NIC</div>
+      <div style="padding:4px 12px 4px 28px;color:#505850">● Source: PcsCompu_aa:00:05 (00:00:00:aa:00:05) — selene NIC</div>
+      <div style="padding:4px 12px 4px 28px;color:#505850">● Type: IPv4 (0x0800)</div>
+      <div style="background:#1a2a1a;border-top:1px solid rgba(0,255,65,.05);padding:8px 12px;color:#30a060">▼ Internet Protocol Version 4, Src: 10.1.1.5, Dst: 10.1.1.71</div>
+      <div style="padding:4px 12px 4px 28px;color:#505850">● Version: 4 | Header Length: 20 bytes (5 words)</div>
+      <div style="padding:4px 12px 4px 28px;color:#505850">● Total Length: 432 | TTL: 64 | Protocol: TCP (6)</div>
+      <div style="padding:4px 12px 4px 28px;color:#505850">● Source: <span style="color:#40c080">10.1.1.5</span> | Destination: <span style="color:#40c080">10.1.1.71</span></div>
+      <div style="background:#1a1a2a;border-top:1px solid rgba(0,255,65,.05);padding:8px 12px;color:#7080d0">▼ Transmission Control Protocol, Src Port: 54322, Dst Port: 80, Seq: 1, Ack: 1, Len: 378</div>
+      <div style="padding:4px 12px 4px 28px;color:#505850">● Source Port: 54322 | Destination Port: 80 (HTTP)</div>
+      <div style="padding:4px 12px 4px 28px;color:#505850">● Sequence Number: 1 (relative) | Ack Number: 1</div>
+      <div style="padding:4px 12px 4px 28px;color:#505850">● Flags: PSH, ACK | Window: 65535 | Checksum: valid</div>
+      <div style="background:#1a2020;border-top:1px solid rgba(0,255,65,.05);padding:8px 12px;color:#4090a0">▼ Hypertext Transfer Protocol</div>
+      <div style="padding:4px 12px 4px 28px;color:#505850">● GET / HTTP/1.1\r\n</div>
+      <div style="padding:4px 12px 4px 28px;color:#505850">● Host: www-argos.argos.edu\r\n</div>
+      <div style="padding:4px 12px 4px 28px;color:#505850">● User-Agent: curl/7.68.0\r\n</div>
+      <div style="padding:4px 12px 4px 28px;color:#505850">● Accept: */*\r\n</div>
+      <div style="padding:4px 12px 4px 28px;color:#505850">● \r\n (blank line — end of request headers)</div>
+    </div>
+    <div class="success" style="margin-top:12px"><strong>Frame 8 answers the lab questions:</strong> PDU = Frame | Method = GET | Dst IP = 10.1.1.71 | Dst Port = 80 | Size = 432 bytes | Layers = Ethernet + IPv4 + TCP + HTTP</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ CORE ═══ -->
+<div id="core" class="week-section">
+  <div class="sec-head">
+    <div class="sec-tag" style="background:rgba(0,255,65,.08);color:#00ff41;border:1px solid rgba(0,255,65,.3)">// INTERACTIVE</div>
+    <h1>CORE Network Emulator — Week 10 Topology</h1>
+    <p>$ core-gui --open FIT9137_w10.imn --topology=week10</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(0,255,65,.1)">🌐</div><h2>What is CORE?</h2></div>
+    <p><strong>CORE</strong> (Common Open Research Emulator) creates virtual routers, switches, and hosts running real Linux network stacks. You configure IPs, routes, and services just as you would on real hardware.</p>
+    <ul>
+      <li>Nodes run real Linux commands: <code>ping</code>, <code>traceroute</code>, <code>tcpdump</code>, <code>iptables</code></li>
+      <li>Open a terminal on any node with a double-click</li>
+      <li>Topology defined in <code>.imn</code> files — the format you see in <code>FIT9137_w10.imn.txt</code></li>
+    </ul>
+  </div>
+
+  <div class="card" style="padding:16px">
+    <div class="card-head"><div class="ci" style="background:rgba(0,212,255,.1)">🗺️</div><h2>Week 10 Network Topology</h2></div>
+    <p style="font-size:.82rem;color:var(--muted)">Click any node to see its configuration. Use the buttons below to animate traffic flows.</p>
+    <div class="core-wrap" id="core-wrap">
+      <svg class="core-svg" id="core-svg"></svg>
+    </div>
+    <div class="core-controls">
+      <button class="core-btn" onclick="animateFlow('dhcp')">// DHCP selene→IP</button>
+      <button class="core-btn" onclick="animateFlow('dns')">// DNS resolve www-argos</button>
+      <button class="core-btn" onclick="animateFlow('http')">// HTTP browse www-argos</button>
+      <button class="core-btn" onclick="animateFlow('smtp')">// SMTP send email</button>
+      <button class="core-btn" onclick="animateFlow('none')">// CLEAR</button>
+    </div>
+    <div class="core-status" id="core-status">// Click a button to animate a network flow, or click a node for details.</div>
+    <div class="core-tip" id="core-tip"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(255,214,10,.12)">📋</div><h2>Node Reference Table</h2></div>
+    <table>
+      <tr><th>Node</th><th>Type</th><th>IP Address(es)</th><th>Services / Role</th></tr>
+      <tr><td>phoenix</td><td>Router</td><td>10.1.1.1/26, 10.1.1.65/26, 10.1.1.129/26</td><td>Core router + DHCP server</td></tr>
+      <tr><td>Internet</td><td>Router</td><td>10.1.1.130/26, 10.0.3.1/24</td><td>Internet gateway router</td></tr>
+      <tr><td>sphinx</td><td>Router+DNS</td><td>10.0.3.2/24, 172.16.1.1/24, 192.168.1.1/24</td><td>DNS master for delos.edu</td></tr>
+      <tr><td>ns-argos</td><td>DNS Server</td><td>10.1.1.70/26</td><td>Authoritative DNS for argos.edu</td></tr>
+      <tr><td>www-argos</td><td>Web Server</td><td>10.1.1.71/26</td><td>Apache HTTP server (port 80)</td></tr>
+      <tr><td>mail-argos</td><td>Mail Server</td><td>10.1.1.72/26</td><td>Postfix SMTP server (port 25)</td></tr>
+      <tr><td>www-delos</td><td>Web Server</td><td>172.16.1.11/24</td><td>Apache (delos.edu website)</td></tr>
+      <tr><td>selene</td><td>PC</td><td>DHCP client</td><td>Gets IP from phoenix (10.1.1.10+)</td></tr>
+      <tr><td>helios</td><td>PC</td><td>192.168.1.20/24</td><td>Internal host, delos.edu</td></tr>
+      <tr><td>sw-dmz</td><td>Switch</td><td>—</td><td>DMZ switch — argos servers</td></tr>
+      <tr><td>sw-clients</td><td>Switch</td><td>—</td><td>Client subnet switch</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="ci" style="background:rgba(191,90,242,.12)">💻</div><h2>Terminal Commands in CORE</h2></div>
+    <h3>Verify Configuration</h3>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><code>ip addr show          # All interfaces and IPs
+ip route show         # Routing table
+ping 10.1.1.70        # Test connectivity to ns-argos
+traceroute www-argos.argos.edu  # Trace path</code></pre></div>
+    <h3>DNS Testing</h3>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><code>nslookup www-argos.argos.edu 10.1.1.70
+dig @10.1.1.70 www-argos.argos.edu A
+dig @10.1.1.70 argos.edu MX</code></pre></div>
+    <h3>DHCP Testing (on selene)</h3>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><code>dhclient -r eth0      # Release current lease
+dhclient eth0         # Request new IP
+ip addr show eth0     # Verify assigned IP</code></pre></div>
+    <h3>HTTP + SMTP via Telnet</h3>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><code># HTTP:
+telnet www-argos.argos.edu 80
+GET / HTTP/1.1
+Host: www-argos.argos.edu
+[blank line]
+
+# SMTP:
+telnet mail-argos.argos.edu 25
+HELO helios.delos.edu
+MAIL FROM:&lt;user@delos.edu&gt;
+RCPT TO:&lt;admin@argos.edu&gt;
+DATA
+Subject: Test
+Hello!
+.
+QUIT</code></pre></div>
+    <h3>Apache &amp; Postfix Service Commands</h3>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">copy</button><pre><code>service apache2 start
+service apache2 status
+tail -f /var/log/apache2/access.log
+
+service postfix status
+mailq
+tail -f /var/log/mail.log</code></pre></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ CHEAT SHEET ═══ -->
+<div id="cheat" class="week-section">
+  <div class="sec-head">
+    <div class="sec-tag" style="background:rgba(255,45,85,.1);color:#ff2d55;border:1px solid rgba(255,45,85,.3)">// CLASSIFIED</div>
+    <h1>Quick Reference — Cheat Sheet</h1>
+    <p>$ cat /etc/fit9137/exam_prep.txt | grep --color=always "IMPORTANT"</p>
+  </div>
+
+  <div class="cs-grid">
+    <div class="cs-card">
+      <h4>// Well-Known Ports</h4>
+      <div class="cs-row"><span class="cs-port">20/21</span><span class="cs-desc">FTP (data/control)</span></div>
+      <div class="cs-row"><span class="cs-port">22</span><span class="cs-desc">SSH (encrypted shell)</span></div>
+      <div class="cs-row"><span class="cs-port">23</span><span class="cs-desc">Telnet (plaintext shell)</span></div>
+      <div class="cs-row"><span class="cs-port">25</span><span class="cs-desc">SMTP (mail send)</span></div>
+      <div class="cs-row"><span class="cs-port">53</span><span class="cs-desc">DNS (UDP/TCP)</span></div>
+      <div class="cs-row"><span class="cs-port">67/68</span><span class="cs-desc">DHCP (server/client)</span></div>
+      <div class="cs-row"><span class="cs-port">80</span><span class="cs-desc">HTTP (plaintext web)</span></div>
+      <div class="cs-row"><span class="cs-port">110</span><span class="cs-desc">POP3 (mail retrieve)</span></div>
+      <div class="cs-row"><span class="cs-port">143</span><span class="cs-desc">IMAP (mail sync)</span></div>
+      <div class="cs-row"><span class="cs-port">443</span><span class="cs-desc">HTTPS (TLS web)</span></div>
+    </div>
+
+    <div class="cs-card">
+      <h4>// PDU Names by Layer</h4>
+      <div class="cs-row"><span class="cs-port">Application</span><span class="cs-desc">Message</span></div>
+      <div class="cs-row"><span class="cs-port">Transport</span><span class="cs-desc">Segment (TCP) / Datagram (UDP)</span></div>
+      <div class="cs-row"><span class="cs-port">Network</span><span class="cs-desc">Packet / Datagram</span></div>
+      <div class="cs-row"><span class="cs-port">Data Link</span><span class="cs-desc">Frame</span></div>
+      <div class="cs-row"><span class="cs-port">Physical</span><span class="cs-desc">Bit</span></div>
+      <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">
+        <div class="cs-row"><span class="cs-port">TCP</span><span class="cs-desc">reliable, ordered, connected</span></div>
+        <div class="cs-row"><span class="cs-port">UDP</span><span class="cs-desc">fast, connectionless, no ACK</span></div>
+      </div>
+    </div>
+
+    <div class="cs-card">
+      <h4>// Subnet Quick Formula</h4>
+      <div class="cs-formula">Hosts = 2^(32 - prefix) - 2</div>
+      <div class="cs-formula">Mask bits: /prefix → n ones then zeros</div>
+      <div class="cs-formula">Network = IP AND Mask</div>
+      <div class="cs-formula">Broadcast = Network OR NOT(Mask)</div>
+      <div style="margin-top:8px">
+        <div class="cs-row"><span class="cs-port">/24</span><span class="cs-desc">254 hosts</span></div>
+        <div class="cs-row"><span class="cs-port">/25</span><span class="cs-desc">126 hosts</span></div>
+        <div class="cs-row"><span class="cs-port">/26</span><span class="cs-desc">62 hosts</span></div>
+        <div class="cs-row"><span class="cs-port">/27</span><span class="cs-desc">30 hosts</span></div>
+        <div class="cs-row"><span class="cs-port">/28</span><span class="cs-desc">14 hosts</span></div>
+        <div class="cs-row"><span class="cs-port">/30</span><span class="cs-desc">2 hosts (point-to-point)</span></div>
+      </div>
+    </div>
+
+    <div class="cs-card">
+      <h4>// Common Wireshark Filters</h4>
+      <div class="cs-formula">http</div>
+      <div class="cs-formula">tcp.port == 80</div>
+      <div class="cs-formula">ip.src == 10.1.1.5</div>
+      <div class="cs-formula">dns</div>
+      <div class="cs-formula">arp</div>
+      <div class="cs-formula">http.request.method == "GET"</div>
+      <div class="cs-formula">tcp.flags.syn == 1</div>
+      <div class="cs-formula">frame.len > 100</div>
+    </div>
+
+    <div class="cs-card">
+      <h4>// Key Protocol Mnemonics</h4>
+      <div class="cs-row"><span class="cs-port">DORA</span><span class="cs-desc">DHCP: Discover→Offer→Request→Ack</span></div>
+      <div class="cs-row"><span class="cs-port">SYN→SYN-ACK→ACK</span><span class="cs-desc">TCP 3-way handshake</span></div>
+      <div class="cs-row"><span class="cs-port">FIN→ACK→FIN→ACK</span><span class="cs-desc">TCP 4-way teardown</span></div>
+      <div class="cs-row"><span class="cs-port">ARP</span><span class="cs-desc">IP → MAC (broadcast request, unicast reply)</span></div>
+      <div class="cs-row"><span class="cs-port">DNS</span><span class="cs-desc">Name → IP (recursive → authoritative)</span></div>
+    </div>
+
+    <div class="cs-card">
+      <h4>// RFC 1918 Private Ranges</h4>
+      <div class="cs-row"><span class="cs-port">10.0.0.0/8</span><span class="cs-desc">Class A private</span></div>
+      <div class="cs-row"><span class="cs-port">172.16.0.0/12</span><span class="cs-desc">Class B private</span></div>
+      <div class="cs-row"><span class="cs-port">192.168.0.0/16</span><span class="cs-desc">Class C private</span></div>
+      <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">
+        <div class="cs-row"><span class="cs-port">Classful A</span><span class="cs-desc">1–126, /8</span></div>
+        <div class="cs-row"><span class="cs-port">Classful B</span><span class="cs-desc">128–191, /16</span></div>
+        <div class="cs-row"><span class="cs-port">Classful C</span><span class="cs-desc">192–223, /24</span></div>
+      </div>
+    </div>
+
+    <div class="cs-card">
+      <h4>// EtherType Values</h4>
+      <div class="cs-row"><span class="cs-port">0x0800</span><span class="cs-desc">IPv4</span></div>
+      <div class="cs-row"><span class="cs-port">0x86DD</span><span class="cs-desc">IPv6</span></div>
+      <div class="cs-row"><span class="cs-port">0x0806</span><span class="cs-desc">ARP</span></div>
+      <div class="cs-row"><span class="cs-port">0x8100</span><span class="cs-desc">802.1Q VLAN tag</span></div>
+      <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">
+        <div class="cs-row"><span class="cs-port">IP Protocol 6</span><span class="cs-desc">TCP</span></div>
+        <div class="cs-row"><span class="cs-port">IP Protocol 17</span><span class="cs-desc">UDP</span></div>
+        <div class="cs-row"><span class="cs-port">IP Protocol 1</span><span class="cs-desc">ICMP</span></div>
+      </div>
+    </div>
+
+    <div class="cs-card">
+      <h4>// DNS Record Types</h4>
+      <div class="cs-row"><span class="cs-port">A</span><span class="cs-desc">Hostname → IPv4</span></div>
+      <div class="cs-row"><span class="cs-port">AAAA</span><span class="cs-desc">Hostname → IPv6</span></div>
+      <div class="cs-row"><span class="cs-port">MX</span><span class="cs-desc">Mail exchange server</span></div>
+      <div class="cs-row"><span class="cs-port">NS</span><span class="cs-desc">Authoritative name server</span></div>
+      <div class="cs-row"><span class="cs-port">CNAME</span><span class="cs-desc">Alias → canonical name</span></div>
+      <div class="cs-row"><span class="cs-port">PTR</span><span class="cs-desc">Reverse DNS (IP → hostname)</span></div>
+      <div class="cs-row"><span class="cs-port">SOA</span><span class="cs-desc">Zone Start of Authority</span></div>
+    </div>
+
+    <div class="cs-card">
+      <h4>// CORE Lab IP Cheatsheet</h4>
+      <div class="cs-row"><span class="cs-port">10.1.1.1</span><span class="cs-desc">phoenix (gateway)</span></div>
+      <div class="cs-row"><span class="cs-port">10.1.1.70</span><span class="cs-desc">ns-argos (DNS)</span></div>
+      <div class="cs-row"><span class="cs-port">10.1.1.71</span><span class="cs-desc">www-argos (HTTP)</span></div>
+      <div class="cs-row"><span class="cs-port">10.1.1.72</span><span class="cs-desc">mail-argos (SMTP)</span></div>
+      <div class="cs-row"><span class="cs-port">10.0.3.2</span><span class="cs-desc">sphinx (DNS delos.edu)</span></div>
+      <div class="cs-row"><span class="cs-port">172.16.1.11</span><span class="cs-desc">www-delos (web)</span></div>
+      <div class="cs-row"><span class="cs-port">192.168.1.20</span><span class="cs-desc">helios (internal)</span></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end .content -->
+
+<!-- STATUS BAR -->
+<div class="status-bar">
+  <div class="sb-item"><span class="sb-dot"></span><span>SYS:ONLINE</span></div>
+  <div class="sb-item">SECTION: <span id="sb-section">W6 // PROTOCOLS</span></div>
+  <div class="sb-item">TIME: <span id="sb-time">00:00:00</span></div>
+  <div class="sb-right">
+    <div class="sb-item">PKTS CAPTURED: <span id="sb-pkts">0</span></div>
+    <div class="sb-item">MODE: <span id="sb-mode">DARK</span></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// MATRIX CANVAS ANIMATION
+// ══════════════════════════════════════════════════════
+(function(){
+  const canvas=document.getElementById('matrix-canvas');
+  const ctx=canvas.getContext('2d');
+  const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%^&*()_+-=[]{}|;:,.<>?/\\~`ｦｧｨｩｪｫｬｭｮｯｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ';
+  let cols,drops;
+  const fontSize=13;
+  function resize(){
+    canvas.width=canvas.offsetWidth;
+    canvas.height=canvas.offsetHeight;
+    cols=Math.floor(canvas.width/fontSize);
+    drops=Array(cols).fill(1);
+  }
+  function draw(){
+    ctx.fillStyle='rgba(5,8,8,0.05)';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle='#00ff41';
+    ctx.font=fontSize+'px JetBrains Mono, monospace';
+    for(let i=0;i<drops.length;i++){
+      const c=chars[Math.floor(Math.random()*chars.length)];
+      ctx.fillStyle=`rgba(0,255,65,${Math.random()*0.5+0.2})`;
+      ctx.fillText(c,i*fontSize,drops[i]*fontSize);
+      if(drops[i]*fontSize>canvas.height&&Math.random()>0.975)drops[i]=0;
+      drops[i]++;
+    }
+  }
+  resize();
+  window.addEventListener('resize',resize);
+  setInterval(draw,50);
+})();
+
+// ══════════════════════════════════════════════════════
+// STATUS BAR
+// ══════════════════════════════════════════════════════
+const sectionNames={w6:'W6 // PROTOCOLS',w7:'W7 // LAN+VLAN',w8:'W8 // ETHERNET',w9:'W9 // IP+TCP',w10:'W10 // APP-LAYER',ws:'// WIRESHARK',core:'// CORE-EMU',cheat:'// CHEAT-SHEET'};
+let fakePkts=0;
+function updateStatusBar(id){
+  document.getElementById('sb-section').textContent=sectionNames[id]||id.toUpperCase();
+}
+setInterval(()=>{
+  const now=new Date();
+  document.getElementById('sb-time').textContent=now.toTimeString().slice(0,8);
+  fakePkts+=Math.floor(Math.random()*4);
+  document.getElementById('sb-pkts').textContent=fakePkts.toLocaleString();
+},1000);
+
+// ══════════════════════════════════════════════════════
+// THEME TOGGLE
+// ══════════════════════════════════════════════════════
+let isLight=false;
+function toggleTheme(){
+  isLight=!isLight;
+  document.body.classList.toggle('light-mode',isLight);
+  document.getElementById('theme-btn').textContent=isLight?'[DARK MODE]':'[LIGHT MODE]';
+  document.getElementById('sb-mode').textContent=isLight?'LIGHT':'DARK';
+  // hide matrix canvas in light mode
+  document.getElementById('matrix-canvas').style.opacity=isLight?'0':'0.18';
+}
+
+// ══════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════
+function showWeek(id){
+  document.querySelectorAll('.week-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const sec=document.getElementById(id);
+  if(sec)sec.classList.add('active');
+  const nb=document.getElementById('nb-'+id);
+  if(nb)nb.classList.add('active');
+  updateStatusBar(id);
+  if(id==='ws')initWireshark();
+  if(id==='core')initCore();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ══════════════════════════════════════════════════════
+// Q&A ACCORDION + PROGRESS TRACKING
+// ══════════════════════════════════════════════════════
+const qaOpened={w6:new Set(),w7:new Set(),w8:new Set(),w9:new Set(),w10:new Set()};
+const qaTotal={w6:8,w7:6,w8:5,w9:7,w10:5};
+function toggleQA(el,week){
+  const ans=el.nextElementSibling;
+  const open=ans.classList.contains('show');
+  el.closest('.card').querySelectorAll('.qa-a').forEach(a=>a.classList.remove('show'));
+  el.closest('.card').querySelectorAll('.qa-q').forEach(q=>q.classList.remove('open'));
+  if(!open){
+    ans.classList.add('show');
+    el.classList.add('open');
+    if(week&&qaOpened[week]){
+      const q=el.querySelector('span').textContent;
+      qaOpened[week].add(q);
+      updateProgress(week);
+    }
+  }
+}
+function updateProgress(week){
+  const pct=Math.min(100,Math.round((qaOpened[week].size/qaTotal[week])*100));
+  const pb=document.getElementById('pb-'+week);
+  if(pb)pb.textContent=pct+'%';
+}
+
+// ══════════════════════════════════════════════════════
+// VLAN INFO
+// ══════════════════════════════════════════════════════
+const vlanData={
+  alice:{name:'Alice',ip:'179.58.10.101',vlan:'VLAN 10 (Sales)',can:'Zeus (VLAN 10 — same VLAN)',cannot:'Hera (VLAN 30), David (VLAN 20) — need router'},
+  zeus:{name:'Zeus',ip:'179.58.10.102',vlan:'VLAN 10 (Sales)',can:'Alice (VLAN 10 — same VLAN)',cannot:'Hera (VLAN 30), David (VLAN 20) — need router'},
+  hera:{name:'Hera',ip:'179.58.11.60',vlan:'VLAN 30 (Accounts)',can:'No one else in VLAN 30',cannot:'Alice, Zeus (VLAN 10), David (VLAN 20) — need router'},
+  david:{name:'David',ip:'179.58.7.55',vlan:'VLAN 20 (IT)',can:'No one else in VLAN 20',cannot:'Alice, Zeus (VLAN 10), Hera (VLAN 30) — need router'}
+};
+function showVLAN(host){
+  const d=vlanData[host];
+  // Both VLAN diagrams on W7
+  document.querySelectorAll('#vlan-info').forEach(el=>{
+    el.style.display='block';
+    el.innerHTML=`<strong style="color:var(--text);font-family:var(--font-mono)">${d.name}</strong> &nbsp; <span style="color:var(--green);font-family:var(--font-mono)">${d.ip}</span> &nbsp; <span style="background:rgba(0,255,65,.08);padding:2px 8px;border-radius:3px;color:var(--green);font-size:.75rem;font-family:var(--font-mono)">${d.vlan}</span><br><div style="margin-top:8px;font-family:var(--font-mono);font-size:.8rem"><span style="color:var(--green)">// CAN reach:</span> ${d.can}</div><div style="margin-top:4px;font-family:var(--font-mono);font-size:.8rem"><span style="color:var(--red)">// CANNOT reach:</span> ${d.cannot}</div>`;
+  });
+}
+
+// ══════════════════════════════════════════════════════
+// SUBNET CALCULATOR
+// ══════════════════════════════════════════════════════
+function calcSubnet(){
+  const ipStr=document.getElementById('subnet-ip').value.trim();
+  const prefix=parseInt(document.getElementById('subnet-prefix').value);
+  if(prefix<0||prefix>32)return;
+  const parts=ipStr.split('.').map(Number);
+  if(parts.length!==4||parts.some(p=>isNaN(p)||p<0||p>255))return;
+  const ipInt=(parts[0]<<24>>>0)|(parts[1]<<16)|(parts[2]<<8)|parts[3];
+  const maskInt=prefix===0?0:(0xFFFFFFFF<<(32-prefix))>>>0;
+  const netInt=ipInt&maskInt;
+  const bcastInt=netInt|(~maskInt>>>0);
+  const firstInt=prefix<=30?netInt+1:netInt;
+  const lastInt=prefix<=30?bcastInt-1:bcastInt;
+  const hosts=prefix<=30?Math.pow(2,32-prefix)-2:prefix===31?2:1;
+  const i2s=n=>[(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255].join('.');
+  const m2s=m=>{let r='',b=m>>>0;for(let i=24;i>=0;i-=8){r+=(b>>i&255)+(i?'.':'');}return r;};
+  document.getElementById('sr-net').textContent=i2s(netInt);
+  document.getElementById('sr-mask').textContent=m2s(maskInt);
+  document.getElementById('sr-bcast').textContent=i2s(bcastInt);
+  document.getElementById('sr-first').textContent=i2s(firstInt);
+  document.getElementById('sr-last').textContent=i2s(lastInt);
+  document.getElementById('sr-count').textContent=hosts.toLocaleString();
+}
+
+// ══════════════════════════════════════════════════════
+// COPY TO CLIPBOARD
+// ══════════════════════════════════════════════════════
+function copyCode(btn){
+  const pre=btn.parentElement.querySelector('pre');
+  const text=pre?pre.innerText:'';
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.textContent='copied!';
+    btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='copy';btn.classList.remove('copied');},2000);
+  }).catch(()=>{
+    btn.textContent='failed';
+    setTimeout(()=>{btn.textContent='copy';},2000);
+  });
+}
+
+// ══════════════════════════════════════════════════════
+// GLOBAL SEARCH
+// ══════════════════════════════════════════════════════
+function globalSearch(q){
+  // Remove previous highlights
+  document.querySelectorAll('.search-highlight').forEach(el=>{
+    el.outerHTML=el.textContent;
+  });
+  if(!q||q.length<2)return;
+  const walker=document.createTreeWalker(document.querySelector('.content'),NodeFilter.SHOW_TEXT,null,false);
+  const nodes=[];
+  while(walker.nextNode())nodes.push(walker.currentNode);
+  const re=new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');
+  nodes.forEach(node=>{
+    if(node.parentElement.tagName==='SCRIPT'||node.parentElement.tagName==='STYLE')return;
+    if(re.test(node.textContent)){
+      const span=document.createElement('span');
+      span.innerHTML=node.textContent.replace(re,'<mark class="search-highlight">$1</mark>');
+      node.parentNode.replaceChild(span,node);
+    }
+  });
+}
+
+// ══════════════════════════════════════════════════════
+// WIRESHARK SIMULATOR
+// ══════════════════════════════════════════════════════
+const packets=[
+  {no:1,t:'0.000000',src:'10.1.1.5',dst:'255.255.255.255',proto:'ARP',cls:'p-arp',len:60,info:'Who has 10.1.1.70? Tell 10.1.1.5',
+    layers:[
+      {open:true,name:'Frame 1: 60 bytes on wire, 60 bytes captured on interface eth0',children:['Arrival Time: Thu May 28 2026 10:00:00.000','Frame Length: 60 bytes','Capture Length: 60 bytes']},
+      {open:false,name:'Ethernet II, Src: PcsCompu_aa:00:05 (00:00:00:aa:00:05), Dst: Broadcast (ff:ff:ff:ff:ff:ff)',children:['Destination: ff:ff:ff:ff:ff:ff (Broadcast)','Source: 00:00:00:aa:00:05 (selene)','Type: ARP (0x0806)']},
+      {open:false,name:'Address Resolution Protocol (request)',children:['Hardware type: Ethernet (1)','Protocol type: IPv4 (0x0800)','Hardware size: 6','Protocol size: 4','Opcode: request (1)','Sender MAC: 00:00:00:aa:00:05','Sender IP: 10.1.1.5','Target MAC: 00:00:00:00:00:00','Target IP: 10.1.1.70']}
+    ],
+    hex:'0000: ff ff ff ff ff ff 00 00  00 aa 00 05 08 06 00 01  ........\n0010: 08 00 06 04 00 01 00 00  00 aa 00 05 0a 01 01 05  ........\n0020: 00 00 00 00 00 00 0a 01  01 46 00 00 00 00 00 00  .........F......'},
+
+  {no:2,t:'0.001234',src:'10.1.1.70',dst:'10.1.1.5',proto:'ARP',cls:'p-arp',len:60,info:'10.1.1.70 is at 00:00:00:aa:00:70',
+    layers:[
+      {open:false,name:'Ethernet II, Src: PcsCompu_aa:00:70 (00:00:00:aa:00:70), Dst: PcsCompu_aa:00:05 (00:00:00:aa:00:05)',children:['Destination: 00:00:00:aa:00:05','Source: 00:00:00:aa:00:70 (ns-argos)','Type: ARP (0x0806)']},
+      {open:false,name:'Address Resolution Protocol (reply)',children:['Opcode: reply (2)','Sender MAC: 00:00:00:aa:00:70','Sender IP: 10.1.1.70 (ns-argos)','Target MAC: 00:00:00:aa:00:05','Target IP: 10.1.1.5']}
+    ],
+    hex:'0000: 00 00 00 aa 00 05 00 00  00 aa 00 70 08 06 00 01  ...........p....\n0010: 08 00 06 04 00 02 00 00  00 aa 00 70 0a 01 01 46  ...........p...F\n0020: 00 00 00 aa 00 05 0a 01  01 05 00 00 00 00 00 00  ................'},
+
+  {no:3,t:'0.003100',src:'10.1.1.5',dst:'10.1.1.70',proto:'DNS',cls:'p-dns',len:74,info:'Standard query 0x1234 A www-argos.argos.edu',
+    layers:[
+      {open:false,name:'Ethernet II, Src: 00:00:00:aa:00:05, Dst: 00:00:00:aa:00:70',children:['Type: IPv4 (0x0800)']},
+      {open:false,name:'Internet Protocol Version 4, Src: 10.1.1.5, Dst: 10.1.1.70',children:['Version: 4 | IHL: 20 bytes','TTL: 64 | Protocol: UDP (17)','Source: 10.1.1.5 → Destination: 10.1.1.70']},
+      {open:false,name:'User Datagram Protocol, Src Port: 52341, Dst Port: 53',children:['Source Port: 52341','Destination Port: 53 (domain)','Length: 40 | Checksum: valid']},
+      {open:false,name:'Domain Name System (query)',children:['Transaction ID: 0x1234','Flags: 0x0100 (Standard query, RD set)','Questions: 1 | Answers: 0','Query: www-argos.argos.edu, type A, class IN']}
+    ],
+    hex:'0000: 00 00 00 aa 00 70 00 00  00 aa 00 05 08 00 45 00  .....p......E.\n0010: 00 3c cc 10 40 00 40 11  00 00 0a 01 01 05 0a 01  .<..@.@.........\n0020: 01 46 cc 75 00 35 00 28  00 00 12 34 01 00 00 01  .F.u.5.(...4....'},
+
+  {no:4,t:'0.005200',src:'10.1.1.70',dst:'10.1.1.5',proto:'DNS',cls:'p-dns',len:90,info:'Standard query response 0x1234 A 10.1.1.71',
+    layers:[
+      {open:false,name:'Ethernet II, Src: 00:00:00:aa:00:70, Dst: 00:00:00:aa:00:05',children:['Type: IPv4 (0x0800)']},
+      {open:false,name:'Internet Protocol Version 4, Src: 10.1.1.70, Dst: 10.1.1.5',children:['Protocol: UDP (17)','TTL: 64']},
+      {open:false,name:'User Datagram Protocol, Src Port: 53, Dst Port: 52341',children:['Source Port: 53 (domain)','Destination Port: 52341']},
+      {open:false,name:'Domain Name System (response)',children:['Transaction ID: 0x1234','Flags: 0x8180 (Standard query response, No error)','Questions: 1 | Answers: 1','Query: www-argos.argos.edu, type A, class IN','Answer: www-argos.argos.edu → 10.1.1.71, TTL: 86400']}
+    ],
+    hex:'0000: 00 00 00 aa 00 05 00 00  00 aa 00 70 08 00 45 00  ...........p..E.\n0010: 00 4e cc 11 40 00 40 11  00 00 0a 01 01 46 0a 01  .N..@.@......F..\n0020: 01 05 00 35 cc 75 00 3a  00 00 12 34 81 80 00 01  ...5.u.:...4....'},
+
+  {no:5,t:'0.006000',src:'10.1.1.5',dst:'10.1.1.71',proto:'TCP',cls:'p-tcp',len:66,info:'54322 → 80 [SYN] Seq=0 Win=65535 Len=0 MSS=1460',
+    layers:[
+      {open:false,name:'Ethernet II, Src: 00:00:00:aa:00:05, Dst: 00:00:00:aa:00:71',children:['Type: IPv4 (0x0800)']},
+      {open:false,name:'Internet Protocol Version 4, Src: 10.1.1.5, Dst: 10.1.1.71',children:['Protocol: TCP (6)','TTL: 64 | Total Length: 52']},
+      {open:true,name:'Transmission Control Protocol, Src Port: 54322, Dst Port: 80, Seq: 0, Len: 0',children:['Source Port: 54322','Destination Port: 80 (http)','Sequence Number: 0 (relative)','Acknowledgment Number: 0','Header Length: 32 bytes','Flags: 0x002 (SYN) ← start of connection','Window: 65535','MSS: 1460']}
+    ],
+    hex:'0000: 00 00 00 aa 00 71 00 00  00 aa 00 05 08 00 45 00  .....q......E.\n0010: 00 34 00 01 40 00 40 06  00 00 0a 01 01 05 0a 01  .4..@.@.........\n0020: 01 47 d4 12 00 50 00 00  00 00 00 00 00 00 80 02  .G...P..........'},
+
+  {no:6,t:'0.007100',src:'10.1.1.71',dst:'10.1.1.5',proto:'TCP',cls:'p-tcp',len:66,info:'80 → 54322 [SYN, ACK] Seq=0 Ack=1 Win=65535',
+    layers:[
+      {open:false,name:'Ethernet II, Src: 00:00:00:aa:00:71, Dst: 00:00:00:aa:00:05',children:['Type: IPv4 (0x0800)']},
+      {open:false,name:'Internet Protocol Version 4, Src: 10.1.1.71, Dst: 10.1.1.5',children:['Protocol: TCP (6)','TTL: 64']},
+      {open:true,name:'Transmission Control Protocol, Src Port: 80, Dst Port: 54322, Seq: 0, Ack: 1, Len: 0',children:['Source Port: 80 (http)','Destination Port: 54322','Sequence Number: 0 (relative)','Acknowledgment Number: 1','Flags: 0x012 (SYN, ACK) ← server accepts','Window: 65535']}
+    ],
+    hex:'0000: 00 00 00 aa 00 05 00 00  00 aa 00 71 08 00 45 00  ...........q..E.\n0010: 00 34 00 02 40 00 40 06  00 00 0a 01 01 47 0a 01  .4..@.@......G..\n0020: 01 05 00 50 d4 12 00 00  00 00 00 00 00 01 80 12  ...P............'},
+
+  {no:7,t:'0.007500',src:'10.1.1.5',dst:'10.1.1.71',proto:'TCP',cls:'p-tcp',len:54,info:'54322 → 80 [ACK] Seq=1 Ack=1 Win=65535 Len=0',
+    layers:[
+      {open:true,name:'Transmission Control Protocol, Src Port: 54322, Dst Port: 80, Seq: 1, Ack: 1, Len: 0',children:['Source Port: 54322','Destination Port: 80 (http)','Sequence Number: 1','Acknowledgment Number: 1','Flags: 0x010 (ACK) ← handshake complete!','Window: 65535']}
+    ],
+    hex:'0000: 00 00 00 aa 00 71 00 00  00 aa 00 05 08 00 45 00  .....q......E.\n0010: 00 28 00 03 40 00 40 06  00 00 0a 01 01 05 0a 01  .(..@.@.........\n0020: 01 47 d4 12 00 50 00 00  00 01 00 00 00 01 50 10  .G...P........P.'},
+
+  {no:8,t:'0.009000',src:'10.1.1.5',dst:'10.1.1.71',proto:'HTTP',cls:'p-http',len:432,info:'GET / HTTP/1.1  (application/x-www-form-urlencoded)',
+    layers:[
+      {open:false,name:'Frame 8: 432 bytes on wire (3456 bits), 432 bytes captured on interface eth0, id 0',children:['Frame Length: 432 bytes (3456 bits)','Capture Length: 432 bytes']},
+      {open:false,name:'Ethernet II, Src: PcsCompu_aa:00:05 (00:00:00:aa:00:05), Dst: PcsCompu_aa:00:71 (00:00:00:aa:00:71)',children:['Destination: 00:00:00:aa:00:71 (www-argos)','Source: 00:00:00:aa:00:05 (selene)','Type: IPv4 (0x0800)']},
+      {open:false,name:'Internet Protocol Version 4, Src: 10.1.1.5, Dst: 10.1.1.71',children:['Version: 4 | Header Length: 20 bytes (5)','Differentiated Services: 0x00','Total Length: 418','Identification: 0x0004 (4)','Flags: 0x4000 (DF set — Don\'t Fragment)','Fragment Offset: 0','TTL: 64 | Protocol: TCP (6)','Source: 10.1.1.5','Destination: 10.1.1.71']},
+      {open:false,name:'Transmission Control Protocol, Src Port: 54322, Dst Port: 80, Seq: 1, Ack: 1, Len: 378',children:['Source Port: 54322','Destination Port: 80 (http)','Sequence Number: 1 (relative)','Acknowledgment Number: 1','Header Length: 20 bytes','Flags: 0x018 (PSH, ACK)','Window: 65535','Checksum: 0x... (correct)','Urgent Pointer: 0','TCP payload (378 bytes)']},
+      {open:true,name:'Hypertext Transfer Protocol',children:['GET / HTTP/1.1\\r\\n','Host: www-argos.argos.edu\\r\\n','User-Agent: curl/7.68.0\\r\\n','Accept: */*\\r\\n','Connection: close\\r\\n','\\r\\n [end of request headers]','[Full request URI: http://www-argos.argos.edu/]','[Request Method: GET]','[Response in frame: 9]']}
+    ],
+    hex:'0000: 00 00 00 aa 00 71 00 00  00 aa 00 05 08 00 45 00  .....q......E.\n0010: 01 a2 00 04 40 00 40 06  00 00 0a 01 01 05 0a 01  ....@.@.........\n0020: 01 47 d4 12 00 50 00 00  00 01 00 00 00 01 50 18  .G...P........P.\n0030: ff ff 00 00 00 00 47 45  54 20 2f 20 48 54 54 50  ......<span class="hex-hl">GET / HTTP</span>\n0040: 2f 31 2e 31 0d 0a 48 6f  73 74 3a 20 77 77 77 2d  <span class="hex-hl">/1.1..Host: www-</span>\n0050: 61 72 67 6f 73 2e 61 72  67 6f 73 2e 65 64 75 0d  <span class="hex-hl">argos.argos.edu.</span>'},
+
+  {no:9,t:'0.015000',src:'10.1.1.71',dst:'10.1.1.5',proto:'HTTP',cls:'p-http',len:1420,info:'HTTP/1.1 200 OK  (text/html)',
+    layers:[
+      {open:false,name:'Ethernet II, Src: PcsCompu_aa:00:71, Dst: PcsCompu_aa:00:05',children:['Type: IPv4 (0x0800)']},
+      {open:false,name:'Internet Protocol Version 4, Src: 10.1.1.71, Dst: 10.1.1.5',children:['Protocol: TCP (6)','TTL: 64','Total Length: 1406']},
+      {open:false,name:'Transmission Control Protocol, Src Port: 80, Dst Port: 54322, Seq: 1, Ack: 379, Len: 1366',children:['Source Port: 80 (http)','Destination Port: 54322','Sequence Number: 1','Flags: 0x018 (PSH, ACK)','Window: 65535']},
+      {open:true,name:'Hypertext Transfer Protocol',children:['HTTP/1.1 200 OK\\r\\n','Date: Thu, 28 May 2026 10:00:15 GMT\\r\\n','Server: Apache/2.4.41 (Ubuntu)\\r\\n','Last-Modified: Wed, 01 Jan 2026 00:00:00 GMT\\r\\n','Content-Length: 1234\\r\\n','Content-Type: text/html; charset=UTF-8\\r\\n','Connection: close\\r\\n','\\r\\n','[HTTP response 200 OK]','[Time since request: 0.006000 seconds]','[Request in frame: 8]']}
+    ],
+    hex:'0000: 00 00 00 aa 00 05 00 00  00 aa 00 71 08 00 45 00  ...........q..E.\n0010: 05 7e 00 05 40 00 40 06  00 00 0a 01 01 47 0a 01  .~..@.@......G..\n0020: 01 05 00 50 d4 12 00 00  00 01 00 00 01 7b 50 18  ...P.........{P.\n0030: ff ff 00 00 00 00 48 54  54 50 2f 31 2e 31 20 32  ......<span class="hex-hl">HTTP/1.1 2</span>\n0040: 30 30 20 4f 4b 0d 0a 44  61 74 65 3a 20 54 68 75  <span class="hex-hl">00 OK..Date: Thu</span>'},
+
+  {no:10,t:'0.016000',src:'10.1.1.5',dst:'10.1.1.71',proto:'TCP',cls:'p-tcp',len:54,info:'54322 → 80 [ACK] Seq=379 Ack=1367 Win=64169',
+    layers:[{open:true,name:'Transmission Control Protocol',children:['Flags: ACK','Acknowledges receipt of HTTP response data']}],
+    hex:'0000: 00 00 00 aa 00 71 00 00  00 aa 00 05 08 00 45 00  .....q......E.\n0010: 00 28 00 06 40 00 40 06  00 00 0a 01 01 05 0a 01  .(..@.@.........'},
+
+  {no:11,t:'0.017000',src:'10.1.1.71',dst:'10.1.1.5',proto:'TCP',cls:'p-tcp',len:54,info:'80 → 54322 [FIN, ACK] Seq=1367 Ack=379 Win=65535',
+    layers:[{open:true,name:'Transmission Control Protocol',children:['Flags: FIN, ACK','Server initiates TCP connection teardown']}],
+    hex:'0000: 00 00 00 aa 00 05 00 00  00 aa 00 71 08 00 45 00  ...........q..E.'},
+
+  {no:12,t:'0.017500',src:'10.1.1.5',dst:'10.1.1.71',proto:'TCP',cls:'p-tcp',len:54,info:'54322 → 80 [ACK] Seq=379 Ack=1368 Win=64168',
+    layers:[{open:true,name:'Transmission Control Protocol',children:['Flags: ACK','Client acknowledges server FIN']}],
+    hex:'0000: 00 00 00 aa 00 71 00 00  00 aa 00 05 08 00 45 00  .....q......E.'},
+
+  {no:13,t:'0.018000',src:'10.1.1.5',dst:'10.1.1.71',proto:'TCP',cls:'p-tcp',len:54,info:'54322 → 80 [FIN, ACK] Seq=379 Ack=1368 Win=64168',
+    layers:[{open:true,name:'Transmission Control Protocol',children:['Flags: FIN, ACK','Client also done sending — closes client→server direction']}],
+    hex:'0000: 00 00 00 aa 00 71 00 00  00 aa 00 05 08 00 45 00  .....q......E.'},
+
+  {no:14,t:'0.018500',src:'10.1.1.71',dst:'10.1.1.5',proto:'TCP',cls:'p-tcp',len:54,info:'80 → 54322 [ACK] Seq=1368 Ack=380 Win=65535',
+    layers:[{open:true,name:'Transmission Control Protocol',children:['Flags: ACK','Server acknowledges client FIN — connection fully closed']}],
+    hex:'0000: 00 00 00 aa 00 05 00 00  00 aa 00 71 08 00 45 00  ...........q..E.'},
+
+  {no:15,t:'0.100000',src:'10.1.1.5',dst:'10.1.1.70',proto:'DNS',cls:'p-dns',len:74,info:'Standard query 0x5678 MX argos.edu',
+    layers:[
+      {open:true,name:'Domain Name System (query)',children:['Transaction ID: 0x5678','Flags: Standard query, RD set','Query: argos.edu, type MX, class IN']}
+    ],
+    hex:'0000: 00 00 00 aa 00 70 00 00  00 aa 00 05 08 00 45 00  .....p......E.'},
+];
+
+let wsInited=false,wsCapturing=true,selectedPkt=null,wsFilter='';
+let wsLiveCount=0,wsLiveInterval=null;
+
+function initWireshark(){
+  if(wsInited)return;
+  wsInited=true;
+  document.getElementById('ws-pkt-total').textContent=packets.length;
+  renderPackets();
+  updateWsStatus();
+}
+
+function renderPackets(){
+  const f=wsFilter.toLowerCase().trim();
+  const el=document.getElementById('ws-packets');
+  el.innerHTML='';
+  let disp=0;
+  packets.forEach(p=>{
+    if(f&&!matchFilter(p,f))return;
+    disp++;
+    const row=document.createElement('div');
+    row.className='ws-row '+p.cls+(selectedPkt===p.no?' ws-sel':'');
+    row.innerHTML=`<span class="ws-cell c-no">${p.no}</span><span class="ws-cell c-time">${p.t}</span><span class="ws-cell c-src">${p.src}</span><span class="ws-cell c-dst">${p.dst}</span><span class="ws-cell proto-${p.proto.toLowerCase()}">${p.proto}</span><span class="ws-cell c-len">${p.len}</span><span class="ws-cell">${p.info}</span>`;
+    row.onclick=()=>selectPacket(p.no);
+    el.appendChild(row);
+  });
+  document.getElementById('ws-pkt-disp').textContent=disp;
+  document.getElementById('ws-pkt-total').textContent=packets.length;
+}
+
+function matchFilter(p,f){
+  if(f==='http')return p.proto==='HTTP';
+  if(f==='tcp')return p.proto==='TCP'||p.proto==='HTTP';
+  if(f==='udp')return p.proto==='DNS';
+  if(f==='dns')return p.proto==='DNS';
+  if(f==='arp')return p.proto==='ARP';
+  if(f==='icmp')return p.proto==='ICMP';
+  if(f.startsWith('tcp.port'))return true;
+  if(f.startsWith('ip.src'))return p.src.includes(f.split('==')[1]?.trim()||'');
+  return p.src.includes(f)||p.dst.includes(f)||p.info.toLowerCase().includes(f)||p.proto.toLowerCase().includes(f);
+}
+
+function filterPackets(){
+  wsFilter=document.getElementById('ws-filter').value;
+  const fi=document.getElementById('ws-filter');
+  if(wsFilter){
+    const valid=['http','tcp','udp','dns','arp','icmp','frame','ip'].some(k=>wsFilter.toLowerCase().startsWith(k));
+    fi.className='ws-filter-input '+(valid?'filter-valid':'filter-invalid');
+  }else{
+    fi.className='ws-filter-input';
+  }
+  renderPackets();
+}
+
+function selectPacket(no){
+  selectedPkt=no;
+  renderPackets();
+  const p=packets.find(x=>x.no===no);
+  if(!p||!p.layers){
+    document.getElementById('ws-detail').innerHTML='<span style="color:#555;font-family:var(--font-mono);font-size:.75rem">// No detail available</span>';
+    return;
+  }
+  let html='';
+  p.layers.forEach(l=>{
+    const arrow=l.open?'▼':'▶';
+    html+=`<div class="ws-tree-row"><span class="ws-tree-arrow">${arrow}</span><span class="ws-tree-key">${l.name}</span></div>`;
+    if(l.open&&l.children){
+      l.children.forEach(f=>{
+        html+=`<div class="ws-tree-row ws-tree-child"><span class="ws-tree-icon">●</span><span class="ws-tree-val">${f}</span></div>`;
+      });
+    }
+  });
+  document.getElementById('ws-detail').innerHTML=html;
+  document.getElementById('ws-hex').innerHTML=p.hex||'<span style="color:#444">// No hex data</span>';
+  document.getElementById('ws-sb-mid').textContent=`Frame ${no}: ${p.len} bytes on wire`;
+  document.getElementById('ws-sb-left').textContent=`Packet ${no} selected — ${p.proto} ${p.info.substring(0,60)}`;
+}
+
+function updateWsStatus(){
+  const left=document.getElementById('ws-sb-left');
+  if(wsCapturing){
+    left.innerHTML=`<span class="ws-sb-green">●</span> Capturing on eth0 — ${packets.length} packets`;
+  }else{
+    left.textContent=`Capture stopped — ${packets.length} packets`;
+  }
+}
+
+let capActive=true;
+function toggleCapture(){
+  capActive=!capActive;
+  document.getElementById('ws-capture-btn').className='ws-tb-btn'+(capActive?' ws-capture-active':'');
+  updateWsStatus();
+}
+
+function clearPackets(){
+  selectedPkt=null;
+  document.getElementById('ws-detail').innerHTML='<span style="color:#555;font-family:var(--font-mono);font-size:.75rem">// No packet selected — click a row above</span>';
+  document.getElementById('ws-hex').innerHTML='<span style="color:#444">// Select a packet to see hex dump</span>';
+  document.getElementById('ws-sb-left').textContent='Ready to load or capture';
+  document.getElementById('ws-sb-mid').textContent='';
+  renderPackets();
+}
+
+// ══════════════════════════════════════════════════════
+// CORE NETWORK EMULATOR
+// ══════════════════════════════════════════════════════
+const nodes=[
+  {id:'phoenix',label:'phoenix',ip:'10.1.1.1/26',type:'router',x:50,y:42,color:'#00d4ff',icon:'⬡',desc:'Core router + DHCP server\nInterfaces: 10.1.1.1/26, 10.1.1.65/26, 10.1.1.129/26\nDHCP pool: 10.1.1.10-62'},
+  {id:'internet',label:'Internet',ip:'10.0.3.1/24',type:'router',x:50,y:15,color:'#bf5af2',icon:'⬡',desc:'Internet gateway router\n10.1.1.130/26 ↔ 10.0.3.1/24'},
+  {id:'sphinx',label:'sphinx',ip:'10.0.3.2/24',type:'router',x:80,y:15,color:'#bf5af2',icon:'⬡',desc:'Router + DNS master for delos.edu\n10.0.3.2 | 172.16.1.1 | 192.168.1.1\nPort 53: DNS for delos.edu zone'},
+  {id:'ns-argos',label:'ns-argos',ip:'10.1.1.70',type:'dns',x:18,y:60,color:'#00ff41',icon:'◈',desc:'DNS authoritative for argos.edu\nPort 53 UDP/TCP\nZone file: /etc/bind/db.argos.edu'},
+  {id:'www-argos',label:'www-argos',ip:'10.1.1.71',type:'web',x:50,y:75,color:'#00d4ff',icon:'◈',desc:'Apache web server\nPort 80 HTTP\n/var/www/html/index.html'},
+  {id:'mail-argos',label:'mail-argos',ip:'10.1.1.72',type:'mail',x:82,y:60,color:'#ffd60a',icon:'◈',desc:'Postfix SMTP server\nPort 25\n/etc/postfix/main.cf'},
+  {id:'selene',label:'selene',ip:'DHCP',type:'pc',x:18,y:28,color:'#bf5af2',icon:'□',desc:'DHCP client PC\nGets IP from phoenix (10.1.1.10+)\nGateway: 10.1.1.1\nDNS: 10.1.1.70'},
+  {id:'helios',label:'helios',ip:'192.168.1.20',type:'pc',x:95,y:28,color:'#bf5af2',icon:'□',desc:'Internal PC (delos.edu)\n192.168.1.20/24\nGateway: 192.168.1.1 (sphinx)'},
+  {id:'www-delos',label:'www-delos',ip:'172.16.1.11',type:'web',x:95,y:60,color:'#00d4ff',icon:'◈',desc:'Apache (delos.edu)\n172.16.1.11/24\nPort 80'},
+  {id:'sw-dmz',label:'sw-dmz',ip:'',type:'switch',x:50,y:60,color:'#6e7681',icon:'━',desc:'DMZ switch\nConnects: phoenix, ns-argos, www-argos, mail-argos'},
+  {id:'sw-clients',label:'sw-clients',ip:'',type:'switch',x:34,y:28,color:'#6e7681',icon:'━',desc:'Client switch\nConnects: phoenix, selene'},
+];
+const links=[
+  ['phoenix','internet'],['internet','sphinx'],['sphinx','helios'],['sphinx','www-delos'],
+  ['phoenix','sw-dmz'],['sw-dmz','ns-argos'],['sw-dmz','www-argos'],['sw-dmz','mail-argos'],
+  ['phoenix','sw-clients'],['sw-clients','selene'],
+];
+let coreInited=false;
+function initCore(){
+  if(coreInited)return;coreInited=true;
+  const wrap=document.getElementById('core-wrap');
+  const svg=document.getElementById('core-svg');
+  const W=wrap.offsetWidth,H=wrap.offsetHeight;
+  links.forEach(([a,b])=>{
+    const na=nodes.find(n=>n.id===a),nb=nodes.find(n=>n.id===b);
+    const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',na.x/100*W);line.setAttribute('y1',na.y/100*H);
+    line.setAttribute('x2',nb.x/100*W);line.setAttribute('y2',nb.y/100*H);
+    line.setAttribute('stroke','rgba(0,255,65,0.15)');line.setAttribute('stroke-width','1.5');
+    line.id=`link-${a}-${b}`;svg.appendChild(line);
+  });
+  nodes.forEach(n=>{
+    const div=document.createElement('div');
+    div.className='cn';
+    div.style.left=(n.x/100*W)+'px';div.style.top=(n.y/100*H)+'px';
+    div.innerHTML=`<div class="cn-icon" style="background:${n.color}15;border-color:${n.color};color:${n.color};font-size:1.2rem">${n.icon}</div><div class="cn-name">${n.label}</div><div class="cn-ip">${n.ip}</div>`;
+    div.onclick=e=>{e.stopPropagation();showCoreTooltip(n,e)};
+    div.id='cn-'+n.id;
+    wrap.appendChild(div);
+  });
+  wrap.onclick=()=>{document.getElementById('core-tip').style.display='none';};
+}
+
+function showCoreTooltip(n,e){
+  const tip=document.getElementById('core-tip');
+  tip.innerHTML=`<h4>${n.icon} ${n.label}</h4>${n.desc.split('\n').map(l=>`<p>${l}</p>`).join('')}`;
+  tip.style.display='block';
+  const rect=document.getElementById('core-wrap').getBoundingClientRect();
+  let x=e.clientX-rect.left+14,y=e.clientY-rect.top+14;
+  if(x+230>rect.width)x=e.clientX-rect.left-240;
+  if(y+150>rect.height)y=e.clientY-rect.top-160;
+  tip.style.left=x+'px';tip.style.top=y+'px';
+}
+
+const flowDescriptions={
+  dhcp:'// DHCP FLOW: selene broadcasts DISCOVER → phoenix replies OFFER (10.1.1.10/26) → selene sends REQUEST → phoenix confirms ACK. selene now has IP 10.1.1.10, gateway 10.1.1.1, DNS 10.1.1.70',
+  dns:'// DNS FLOW: selene queries ns-argos (10.1.1.70:53 UDP): "A record for www-argos.argos.edu?" → ns-argos replies: "10.1.1.71, TTL=86400"',
+  http:'// HTTP FLOW: selene → ARP for 10.1.1.71 → TCP SYN to 10.1.1.71:80 → SYN-ACK → ACK (handshake) → GET / HTTP/1.1 → 200 OK response with HTML',
+  smtp:'// SMTP FLOW: helios (192.168.1.20) → sphinx → Internet router → phoenix → sw-dmz → mail-argos:25 → HELO/MAIL FROM/RCPT TO/DATA/QUIT',
+  none:'// Flow animations cleared.'
+};
+const flowLinks={
+  dhcp:[['sw-clients','selene'],['phoenix','sw-clients']],
+  dns:[['sw-clients','selene'],['phoenix','sw-clients'],['sw-dmz','ns-argos'],['phoenix','sw-dmz']],
+  http:[['sw-clients','selene'],['phoenix','sw-clients'],['sw-dmz','www-argos'],['phoenix','sw-dmz']],
+  smtp:[['sphinx','helios'],['internet','sphinx'],['phoenix','internet'],['phoenix','sw-dmz'],['sw-dmz','mail-argos']]
+};
+function animateFlow(type){
+  document.getElementById('core-status').textContent=flowDescriptions[type]||'';
+  links.forEach(([a,b])=>{
+    const l=document.getElementById(`link-${a}-${b}`);
+    if(l){l.setAttribute('stroke','rgba(0,255,65,0.15)');l.setAttribute('stroke-width','1.5');}
+  });
+  if(type==='none')return;
+  (flowLinks[type]||[]).forEach(([a,b])=>{
+    const l=document.getElementById(`link-${a}-${b}`)||document.getElementById(`link-${b}-${a}`);
+    if(l){l.setAttribute('stroke','#00ff41');l.setAttribute('stroke-width','3');l.setAttribute('stroke-dasharray','8 4');}
+  });
+}
+
+// Init on load
+window.addEventListener('load',()=>{
+  calcSubnet();
+  updateStatusBar('w6');
+});
+</script>
+</body>
+</html>
